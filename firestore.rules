@@ -1,0 +1,347 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.get('admin', false) == true;
+    }
+
+    function tournamentExists(tournamentId) {
+      return exists(/databases/$(database)/documents/tournaments/$(tournamentId));
+    }
+
+    function tournamentIsMutable(tournamentId) {
+      return tournamentExists(tournamentId)
+        && get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.status != 'completed';
+    }
+
+    function tournamentRosterIsOpen(tournamentId) {
+      return tournamentExists(tournamentId)
+        && get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.status
+          in ['upcoming', 'registration']
+        && get(/databases/$(database)/documents/tournaments/$(tournamentId)).data
+          .get('groupSetupComplete', false) != true;
+    }
+
+    function tournamentIsBeingImported(tournamentId) {
+      let tournamentPath = /databases/$(database)/documents/tournaments/$(tournamentId);
+      return !exists(tournamentPath)
+        && existsAfter(tournamentPath)
+        && getAfter(tournamentPath).data.status == 'completed';
+    }
+
+    function tournamentGroupSetupIsBeingConfirmed(tournamentId) {
+      let tournamentPath = /databases/$(database)/documents/tournaments/$(tournamentId);
+      return exists(tournamentPath)
+        && get(tournamentPath).data.status
+          in ['upcoming', 'registration', 'team-selection']
+        && get(tournamentPath).data.get('groupSetupComplete', false) != true
+        && existsAfter(tournamentPath)
+        && getAfter(tournamentPath).data.get('groupSetupComplete', false) == true;
+    }
+
+    function tournamentAllowsInitialRecords(tournamentId) {
+      return tournamentIsMutable(tournamentId)
+        || tournamentIsBeingImported(tournamentId);
+    }
+
+    function tournamentAllowsFixtureCreation(tournamentId) {
+      let tournamentPath = /databases/$(database)/documents/tournaments/$(tournamentId);
+      return !exists(tournamentPath)
+        || (
+          get(tournamentPath).data.format == 'knockout'
+          && request.resource.data.stage != 'group'
+        )
+        || (
+          get(tournamentPath).data.format == 'group-stage'
+          && request.resource.data.stage == 'qualification-playoff'
+          && knockoutBracketExistsAfter(tournamentId)
+        )
+        || (
+          get(tournamentPath).data.format == 'group-stage'
+          && request.resource.data.stage in [
+            'round-of-1024',
+            'round-of-512',
+            'round-of-256',
+            'round-of-128',
+            'round-of-64',
+            'round-of-32',
+            'round-of-16',
+            'quarter-final',
+            'semi-final',
+            'final'
+          ]
+          && request.resource.data.bracketRound is int
+          && request.resource.data.bracketMatchIndex is int
+          && knockoutBracketExistsAfter(tournamentId)
+        )
+        || (
+          get(tournamentPath).data.format in ['group-stage', 'round-robin']
+          && request.resource.data.stage == 'group'
+          && request.resource.data.groupId is string
+          && request.resource.data.roundNumber is int
+          && request.resource.data.roundNumber > 0
+          && getAfter(tournamentPath).data
+            .get('fixtureGenerationComplete', false) == true
+        );
+    }
+
+    function knockoutBracketExists(tournamentId) {
+        return exists(
+          /databases/$(database)/documents/tournaments/$(tournamentId)/knockoutBrackets/current
+        );
+    }
+
+    function knockoutBracketExistsAfter(tournamentId) {
+        return existsAfter(
+          /databases/$(database)/documents/tournaments/$(tournamentId)/knockoutBrackets/current
+        );
+    }
+
+    function tournamentMatchRevisionAdvances(tournamentId) {
+      let tournamentPath = /databases/$(database)/documents/tournaments/$(tournamentId);
+      return !exists(tournamentPath)
+        || (
+          get(tournamentPath).data.get('matchRevision', 0) is int
+          && get(tournamentPath).data.get('matchRevision', 0) >= 0
+          && getAfter(tournamentPath).data.get('matchRevision', 0) is int
+          && getAfter(tournamentPath).data.get('matchRevision', 0)
+            == get(tournamentPath).data.get('matchRevision', 0) + 1
+        );
+    }
+
+    function validScore(score) {
+      return score is map
+        && score.keys().hasOnly(['home', 'away'])
+        && score.keys().hasAll(['home', 'away'])
+        && score.home is int
+        && score.away is int
+        && score.home >= 0
+        && score.away >= 0;
+    }
+
+    function validMatchResult(data) {
+      let penaltyScore = data.get('penaltyScore', null);
+      return data.status != 'completed'
+        ? penaltyScore == null
+        : validScore(data.score)
+          && (
+            data.stage == 'group'
+              ? penaltyScore == null
+              : data.score.home == data.score.away
+                ? validScore(penaltyScore)
+                  && penaltyScore.home != penaltyScore.away
+                : penaltyScore == null
+          );
+    }
+
+    function validDisplayName(value) {
+      return value is string && value.size() >= 1 && value.size() <= 60;
+    }
+
+    function validAvatarPath(uid, value) {
+      return value == null
+        || (value is string
+          && value.matches('^profile-avatars/' + uid + '/[A-Za-z0-9._-]+$'));
+    }
+
+    match /players/{playerId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.auth.uid == playerId
+        && request.resource.data.keys().hasOnly([
+          'username',
+          'displayName',
+          'joinedAt',
+          'avatarPath'
+        ])
+        && request.resource.data.keys().hasAll([
+          'username',
+          'displayName',
+          'joinedAt',
+          'avatarPath'
+        ])
+        && request.resource.data.username is string
+        && request.resource.data.username.matches('^[a-z0-9_]{3,20}$')
+        && validDisplayName(request.resource.data.displayName)
+        && request.resource.data.joinedAt == request.time
+        && validAvatarPath(playerId, request.resource.data.avatarPath)
+        && getAfter(
+          /databases/$(database)/documents/usernames/$(request.resource.data.username)
+        ).data.uid == playerId;
+      allow update: if signedIn()
+        && request.auth.uid == playerId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'displayName',
+          'avatarPath',
+          'updatedAt'
+        ])
+        && validDisplayName(request.resource.data.displayName)
+        && validAvatarPath(playerId, request.resource.data.avatarPath)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /usernames/{username} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && username.matches('^[a-z0-9_]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && getAfter(
+          /databases/$(database)/documents/players/$(request.auth.uid)
+        ).data.username == username;
+      allow update, delete: if false;
+    }
+
+    match /teams/{teamId} {
+      allow read: if signedIn();
+      allow create: if isAdmin() && request.resource.data.available is bool;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['available', 'updatedAt'])
+        && request.resource.data.available is bool;
+      allow delete: if false;
+    }
+
+    match /tournaments/{tournamentId} {
+      allow read: if signedIn();
+      allow create: if isAdmin()
+        && request.resource.data.status in [
+          'upcoming',
+          'registration',
+          'team-selection',
+          'in-progress',
+          'completed'
+        ];
+      allow update: if isAdmin()
+        && resource.data.status != 'completed'
+        && request.resource.data.status in [
+          'upcoming',
+          'registration',
+          'team-selection',
+          'in-progress',
+          'completed'
+        ];
+      allow delete: if false;
+
+      match /participants/{playerId} {
+        allow read: if signedIn();
+        allow create: if isAdmin()
+          && (
+            tournamentRosterIsOpen(tournamentId)
+            || tournamentIsBeingImported(tournamentId)
+          );
+        allow update: if tournamentIsMutable(tournamentId)
+          && (
+            isAdmin()
+            && (
+              get(
+                /databases/$(database)/documents/tournaments/$(tournamentId)
+              ).data.get('groupSetupComplete', false) != true
+              || request.resource.data.get('groupId', null)
+                == resource.data.get('groupId', null)
+            )
+            || (
+              isAdmin()
+              && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['placement'])
+              && request.resource.data.placement in [1, 2]
+            )
+            || (
+              signedIn()
+              && request.auth.uid == playerId
+              && get(
+                /databases/$(database)/documents/tournaments/$(tournamentId)
+              ).data.status == 'team-selection'
+              && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['selectedTeamId'])
+              && request.resource.data.selectedTeamId
+                in resource.data.allocatedTeamIds
+            )
+          );
+        allow delete: if isAdmin() && tournamentRosterIsOpen(tournamentId);
+      }
+
+      match /groups/{groupId} {
+        allow read: if signedIn();
+        allow create: if isAdmin()
+          && (
+            tournamentGroupSetupIsBeingConfirmed(tournamentId)
+            || tournamentIsBeingImported(tournamentId)
+          );
+        allow update, delete: if isAdmin()
+          && tournamentIsMutable(tournamentId)
+          && get(
+            /databases/$(database)/documents/tournaments/$(tournamentId)
+          ).data.get('groupSetupComplete', false) != true;
+      }
+
+      match /standings/{playerId} {
+        allow read: if signedIn();
+        allow create: if isAdmin() && tournamentAllowsInitialRecords(tournamentId);
+        allow update, delete: if isAdmin() && tournamentIsMutable(tournamentId);
+      }
+
+      match /knockoutBrackets/{bracketId} {
+        allow read: if signedIn();
+        allow create, update: if isAdmin()
+          && tournamentIsMutable(tournamentId)
+          && bracketId == 'current'
+          && request.resource.data.tournamentId == tournamentId;
+        allow delete: if false;
+      }
+    }
+
+    match /matches/{matchId} {
+      allow read: if signedIn();
+      allow create: if isAdmin()
+        && request.resource.data.tournamentId is string
+        && tournamentAllowsInitialRecords(request.resource.data.tournamentId)
+        && tournamentAllowsFixtureCreation(request.resource.data.tournamentId)
+        && tournamentMatchRevisionAdvances(request.resource.data.tournamentId)
+        && request.resource.data.status in [
+          'scheduled',
+          'in-progress',
+          'completed',
+          'postponed'
+        ]
+        && validMatchResult(request.resource.data);
+      allow update: if isAdmin()
+        && resource.data.tournamentId is string
+        && tournamentIsMutable(resource.data.tournamentId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'score',
+          'penaltyScore',
+          'status',
+          'scheduledAt',
+          'updatedAt'
+        ])
+        && (
+          resource.data.stage != 'group'
+          || !knockoutBracketExists(resource.data.tournamentId)
+        )
+        && request.resource.data.status in [
+          'scheduled',
+          'in-progress',
+          'completed',
+          'postponed'
+        ]
+        && validMatchResult(request.resource.data);
+      allow delete: if isAdmin()
+        && resource.data.tournamentId is string
+        && tournamentIsMutable(resource.data.tournamentId);
+    }
+
+    match /announcements/{announcementId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}

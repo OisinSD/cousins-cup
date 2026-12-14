@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #090d0b;
+  --color-ink-900: #0e1411;
+  --color-rail: #0c110f;
+  --color-panel: #111815;
+  --color-panel-raised: #17211c;
+  --color-line: #26332d;
+  --color-muted: #93a199;
+  --color-accent: #d1ff65;
+  --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  background: #090d0b;
+  color: #f3f6f3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: #090d0b;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 68% -12%, rgb(38 57 43 / 18%), transparent 42%),
+    #090d0b;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: rgb(209 255 101 / 24%);
+  color: #f8fff2;
+}
+
+.hero-panel {
+  background:
+    radial-gradient(ellipse at 86% 20%, rgb(209 255 101 / 10%), transparent 32%),
+    linear-gradient(120deg, #151e19 0%, #111815 58%, #101713 100%);
+}
+
+.hero-orbit {
+  position: absolute;
+  top: 50%;
+  right: 7%;
+  display: grid;
+  width: clamp(110px, 18vw, 190px);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgb(209 255 101 / 10%);
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle, rgb(209 255 101 / 8%), transparent 68%),
+    rgb(255 255 255 / 1%);
+  box-shadow:
+    0 0 0 18px rgb(209 255 101 / 2%),
+    0 0 0 38px rgb(209 255 101 / 1%);
+  transform: translateY(-50%);
+}
+
+.group-draw-reveal {
+  animation: group-draw-reveal 420ms ease-out both;
+}
+
+@keyframes group-draw-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app-nav-scroll {
+  scrollbar-width: none;
+}
+
+.app-nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .hero-orbit {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group-draw-reveal {
+    animation: none;
+  }
+}
