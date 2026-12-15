@@ -1,14 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink-950: #090d0b;
-  --color-ink-900: #0e1411;
-  --color-rail: #0c110f;
-  --color-panel: #111815;
-  --color-panel-raised: #17211c;
+  --color-canvas: #090c0a;
+  --color-ink-950: #090c0a;
+  --color-ink-900: #0d1310;
+  --color-rail: #0a0f0d;
+  --color-panel: #111713;
+  --color-panel-raised: #18211c;
   --color-line: #26332d;
-  --color-muted: #93a199;
-  --color-accent: #d1ff65;
+  --color-muted: #98a59d;
+  --color-accent: #dfc36a;
+  --color-gold: #dfc36a;
+  --color-live: #ef3e45;
+  --color-success: #54b67a;
   --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -39,8 +43,8 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
-    radial-gradient(ellipse at 68% -12%, rgb(38 57 43 / 18%), transparent 42%),
-    #090d0b;
+    radial-gradient(ellipse at 72% -12%, rgb(36 86 57 / 18%), transparent 42%),
+    linear-gradient(180deg, #090c0a 0%, #080b09 100%);
 }
 
 button,
@@ -55,8 +59,51 @@ a {
 
 .hero-panel {
   background:
-    radial-gradient(ellipse at 86% 20%, rgb(209 255 101 / 10%), transparent 32%),
-    linear-gradient(120deg, #151e19 0%, #111815 58%, #101713 100%);
+    radial-gradient(ellipse at 86% 20%, rgb(223 195 106 / 11%), transparent 32%),
+    linear-gradient(120deg, #172119 0%, #111713 58%, #0d130f 100%);
+}
+
+.featured-tournament {
+  background:
+    linear-gradient(90deg, rgb(223 195 106 / 7%) 1px, transparent 1px),
+    linear-gradient(180deg, rgb(223 195 106 / 5%) 1px, transparent 1px),
+    radial-gradient(circle at 82% 48%, rgb(223 195 106 / 16%), transparent 23%),
+    linear-gradient(118deg, #17241c 0%, #101713 58%, #090c0a 100%);
+  background-size: 56px 56px, 56px 56px, auto, auto;
+}
+
+.pitch-lines {
+  background:
+    radial-gradient(ellipse at 50% 100%, transparent 0 38%, rgb(223 195 106 / 7%) 38.5% 39%, transparent 39.5%),
+    linear-gradient(90deg, transparent 49.7%, rgb(223 195 106 / 6%) 49.7% 50.3%, transparent 50.3%);
+}
+
+.live-card {
+  background:
+    radial-gradient(circle at 50% 0%, rgb(239 62 69 / 12%), transparent 36%),
+    linear-gradient(135deg, #151313 0%, #111513 70%, #0d1110 100%);
+}
+
+.live-pulse {
+  animation: live-pulse 1.8s ease-out infinite;
+}
+
+.champion-glow {
+  background:
+    radial-gradient(circle at 50% 35%, rgb(223 195 106 / 16%), transparent 38%),
+    linear-gradient(135deg, #1a1b15 0%, #111713 72%);
+}
+
+@keyframes live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(239 62 69 / 55%);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgb(239 62 69 / 0%);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(239 62 69 / 0%);
+  }
 }
 
 .hero-orbit {
@@ -109,6 +156,9 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   .group-draw-reveal {
+    animation: none;
+  }
+  .live-pulse {
     animation: none;
   }
 }

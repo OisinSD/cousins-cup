@@ -5,6 +5,7 @@ import { useAuth } from '../auth/useAuth'
 import { FormFeedback } from '../components/auth/FormFeedback'
 import { AsyncState } from '../components/data/AsyncState'
 import { MatchRow } from '../components/data/MatchRow'
+import { FinalMatchCard } from '../components/data/FinalMatchCard'
 import { Badge } from '../components/ui/Badge'
 import { EmptyState } from '../components/ui/EmptyState'
 import { SurfaceCard } from '../components/ui/SurfaceCard'
@@ -410,14 +411,28 @@ function TournamentHeader({ archive }: { archive: TournamentArchive }) {
   const statusTone =
     tournament.status === 'in-progress' ? 'accent' : 'neutral'
 
+  const completedWinner = tournament.status === 'completed'
+    ? archive.playersById.get(tournament.winnerId ?? '')?.displayName
+    : null
+
   return (
-    <header className="rounded-2xl border border-line bg-panel px-5 py-5 sm:px-7 sm:py-6">
-      <p className="text-[10px] font-bold tracking-[0.2em] text-accent">
-        COUSIN CUP
+    <header className={`relative overflow-hidden border px-5 py-6 sm:px-7 sm:py-8 ${
+      tournament.status === 'completed'
+        ? 'champion-glow border-gold/35'
+        : 'featured-tournament border-gold/20'
+    }`}>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-8 right-3 text-[112px] font-black leading-none tracking-[-0.09em] text-white/[0.025] sm:text-[170px]"
+      >
+        {tournament.year}
+      </span>
+      <p className="relative text-[10px] font-black tracking-[0.22em] text-gold">
+        COUSINS CUP / {tournament.year}
       </p>
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+      <div className="relative mt-3 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold leading-tight tracking-[-0.04em] text-white sm:text-[30px]">
+          <h1 className="text-3xl font-black leading-[0.95] tracking-[-0.055em] text-white sm:text-[46px]">
             {title}
           </h1>
           {tournament.description && (
@@ -431,7 +446,12 @@ function TournamentHeader({ archive }: { archive: TournamentArchive }) {
           <Badge>{formatTournamentFormat(tournament.format)}</Badge>
         </div>
       </div>
-      <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+      {completedWinner && (
+        <p className="relative mt-5 border-t border-gold/20 pt-4 text-sm text-white/70">
+          Tournament champion <span className="ml-2 font-black text-gold">{completedWinner}</span>
+        </p>
+      )}
+      <p className="relative mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
         <span>
           {archive.participants.length} {archive.participants.length === 1 ? 'participant' : 'participants'}
         </span>
@@ -483,6 +503,8 @@ function getCurrentStageLabel(archive: TournamentArchive): string {
 
 function TournamentOverview({ archive }: { archive: TournamentArchive }) {
   const liveMatches = archive.matches.filter((match) => match.status === 'in-progress')
+  const finalMatch = archive.matches.find((match) => match.stage === 'final')
+  const nonFinalLiveMatches = liveMatches.filter((match) => match.stage !== 'final')
   const completedMatches = archive.matches
     .filter((match) => match.status === 'completed')
     .slice()
@@ -500,14 +522,33 @@ function TournamentOverview({ archive }: { archive: TournamentArchive }) {
         - (second.scheduledAt?.getTime() ?? Number.MAX_SAFE_INTEGER),
     )
     .slice(0, 3)
-  const highlights = liveMatches.length > 0
-    ? liveMatches.slice(0, 3)
+  const highlights = nonFinalLiveMatches.length > 0
+    ? nonFinalLiveMatches.slice(0, 3)
     : nextMatches.length > 0
       ? nextMatches
       : completedMatches
 
   return (
     <div className="space-y-6">
+      {finalMatch && (
+        <section aria-labelledby="final-heading">
+          <div className="mb-3">
+            <p className="text-[10px] font-black tracking-[0.22em] text-gold">
+              CHAMPIONSHIP MOMENT
+            </p>
+            <h2 className="mt-1 text-lg font-bold text-white" id="final-heading">
+              The final
+            </h2>
+          </div>
+          <FinalMatchCard
+            match={finalMatch}
+            playersById={archive.playersById}
+            teamBadgePathsById={archive.teamBadgePathsById}
+            teamNamesById={archive.teamNamesById}
+          />
+        </section>
+      )}
+
       <section aria-labelledby="competition-snapshot-heading">
         <div className="mb-3">
           <p className="text-[10px] font-bold tracking-[0.16em] text-muted">
@@ -547,7 +588,7 @@ function TournamentOverview({ archive }: { archive: TournamentArchive }) {
               className="mt-1 text-base font-semibold text-white"
               id="featured-matches-heading"
             >
-              {liveMatches.length > 0
+              {nonFinalLiveMatches.length > 0
                 ? 'Live matches'
                 : nextMatches.length > 0
                   ? 'Coming up'

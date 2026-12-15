@@ -53,7 +53,7 @@ export function MatchRow({
       <article
         className={`rounded-2xl border bg-panel p-3.5 transition sm:p-4 ${
           match.status === 'in-progress'
-            ? 'border-sky-300/30 shadow-[inset_3px_0_0_0_rgba(125,211,252,0.65)]'
+            ? 'live-card border-live/40 shadow-[inset_3px_0_0_0_rgba(239,62,69,0.85)]'
             : match.status === 'completed'
               ? 'border-accent/20'
               : 'border-line'

@@ -4,6 +4,7 @@ import { Link, Navigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { AsyncState } from '../components/data/AsyncState'
 import { MatchRow } from '../components/data/MatchRow'
+import { LiveMatchCard } from '../components/data/LiveMatchCard'
 import { MetricCard } from '../components/data/MetricCard'
 import { EmptyState } from '../components/ui/EmptyState'
 import { PageHeading } from '../components/ui/PageHeading'
@@ -129,33 +130,28 @@ function AuthenticatedOverviewPage({ playerId }: { playerId: string }) {
             />
 
             <section aria-labelledby="active-matches-heading">
-              <SectionHeading
-                eyebrow="LIVE NOW"
-                id="active-matches-heading"
-                title="Active matches"
-                count={activeMatches.length}
-              />
               {activeMatches.length > 0 ? (
-                <div className="mt-4 grid gap-3 lg:grid-cols-2">
-                  {activeMatches.map((match) => (
-                    <MatchRow
-                      key={match.id}
-                      match={matchWithSelectedTeams(match)}
-                      playersById={data.playersById}
-                      teamNamesById={data.teamNamesById}
-                      to={getMatchTournamentPath(match, data)}
-                    />
-                  ))}
-                </div>
+                <>
+                  <SectionHeading
+                    eyebrow="MATCHDAY"
+                    id="active-matches-heading"
+                    title="Live now"
+                    count={activeMatches.length}
+                  />
+                  <div className="mt-4 grid gap-3 lg:grid-cols-2">
+                    {activeMatches.map((match) => (
+                      <LiveMatchCard
+                        key={match.id}
+                        match={matchWithSelectedTeams(match)}
+                        playersById={data.playersById}
+                        teamNamesById={data.teamNamesById}
+                        to={getMatchTournamentPath(match, data)}
+                      />
+                    ))}
+                  </div>
+                </>
               ) : (
-                <SurfaceCard className="mt-4 px-5 py-4">
-                  <p className="text-sm font-medium text-white">
-                    No matches are in progress.
-                  </p>
-                  <p className="mt-1 text-xs leading-5 text-muted">
-                    Matches will appear here while they are being played.
-                  </p>
-                </SurfaceCard>
+                null
               )}
             </section>
 
@@ -349,44 +345,64 @@ function FeaturedTournament({
     <div className="space-y-3">
       <Link
         aria-label={`Open tournament: ${tournament.name}`}
-        className="group block rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+        className="group block overflow-hidden rounded-2xl border border-gold/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
         to={destination}
       >
-        <SurfaceCard className="relative overflow-hidden border-accent/20 bg-gradient-to-br from-accent/[0.12] via-panel to-panel p-5 transition duration-200 group-hover:-translate-y-0.5 group-hover:border-accent/40 sm:p-7 motion-reduce:transform-none motion-reduce:transition-none">
-          <div className="pointer-events-none absolute -right-10 -top-16 size-56 rounded-full bg-accent/[0.07] blur-3xl" />
-          <div className="relative">
+        <div className="featured-tournament relative min-h-[310px] overflow-hidden p-5 transition duration-200 group-hover:border-gold/50 sm:p-8 motion-reduce:transition-none">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-10 right-2 text-[132px] font-black leading-none tracking-[-0.09em] text-white/[0.025] sm:right-5 sm:text-[180px]"
+          >
+            {tournament.year}
+          </span>
+          <div className="relative z-10">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[10px] font-bold tracking-[0.16em] text-accent">
+              <p className="text-[10px] font-black tracking-[0.22em] text-gold">
                 {tournament.status === 'completed'
                   ? 'LATEST COMPLETED TOURNAMENT'
                   : 'FEATURED TOURNAMENT'}
               </p>
-              <span className="rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-[10px] font-semibold text-accent">
+              <span className={`border px-3 py-1 text-[10px] font-bold tracking-[0.08em] ${
+                tournament.status === 'completed'
+                  ? 'border-gold/30 bg-gold/10 text-gold'
+                  : tournament.status === 'in-progress'
+                    ? 'border-live/30 bg-live/10 text-white'
+                    : 'border-white/10 bg-white/[0.04] text-white'
+              }`}>
                 {formatTournamentStatus(tournament.status)}
               </span>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
+            <div className="mt-7 flex flex-wrap items-end justify-between gap-5">
               <div>
-                <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                <p className="text-[11px] font-bold tracking-[0.22em] text-white/55">
+                  {tournament.year}
+                </p>
+                <h2 className="mt-2 max-w-3xl text-4xl font-black leading-[0.95] tracking-[-0.055em] text-white sm:text-6xl">
                   {tournament.name}
                 </h2>
-                <p className="mt-2 text-sm text-muted">
-                  {tournament.year} <span aria-hidden="true">·</span>{' '}
+                <p className="mt-4 text-xs font-semibold tracking-[0.08em] text-white/65">
                   {formatTournamentFormat(tournament.format)}
                 </p>
                 {tournament.description && (
-                  <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
+                  <p className="mt-3 max-w-xl text-sm leading-6 text-muted">
                     {tournament.description}
                   </p>
                 )}
               </div>
-              <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-accent/20 bg-accent/10 text-accent transition group-hover:bg-accent group-hover:text-canvas">
-                <ArrowRight aria-hidden="true" size={19} />
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="hidden text-right text-[10px] font-bold tracking-[0.14em] text-gold sm:block">
+                  ENTER
+                  <br />
+                  TOURNAMENT
+                </span>
+                <span className="grid size-12 shrink-0 place-items-center border border-gold/35 bg-gold text-ink-950 transition group-hover:translate-x-1">
+                  <ArrowRight aria-hidden="true" size={21} />
+                </span>
+              </div>
             </div>
 
-            <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-line/80 pt-5 sm:grid-cols-4">
+            <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-gold/15 pt-5 sm:grid-cols-4">
               <SummaryMetric
                 label="Players"
                 value={data.participantCount === null ? 'Not recorded' : data.participantCount}
@@ -438,7 +454,7 @@ function FeaturedTournament({
               </p>
             )}
           </div>
-        </SurfaceCard>
+        </div>
       </Link>
 
       {tournament.status === 'completed' && isAdmin && (

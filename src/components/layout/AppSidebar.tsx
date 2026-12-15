@@ -31,7 +31,7 @@ export function AppSidebar() {
         className="flex w-fit items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-accent"
         to="/"
       >
-        <span className="grid size-11 place-items-center rounded-2xl bg-accent text-ink-950 shadow-[0_8px_28px_rgba(209,255,101,0.12)]">
+        <span className="grid size-11 place-items-center rounded-xl border border-gold/30 bg-gold text-ink-950 shadow-[0_8px_28px_rgba(223,195,106,0.12)]">
           <Trophy aria-hidden="true" size={21} strokeWidth={2.2} />
         </span>
         <span>
@@ -59,7 +59,7 @@ export function AppSidebar() {
             className={({ isActive }) =>
               `group flex min-h-10 shrink-0 items-center gap-3 rounded-xl px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 isActive
-                  ? 'bg-white/[0.07] text-white ring-1 ring-white/[0.06]'
+                  ? 'border-l-2 border-gold bg-white/[0.07] pl-[10px] text-white'
                   : 'text-muted hover:bg-white/[0.04] hover:text-white'
               }`
             }
