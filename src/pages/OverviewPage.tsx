@@ -20,6 +20,7 @@ import {
   formatTournamentStatus,
 } from '../utils/competitionFormat'
 import { getAuthErrorMessage } from '../utils/authErrors'
+import worldCupImage from '../assets/worldCup.pgn.png'
 
 export function OverviewPage() {
   const { user } = useAuth()
@@ -349,9 +350,19 @@ function FeaturedTournament({
         to={destination}
       >
         <div className="featured-tournament relative min-h-[310px] overflow-hidden p-5 transition duration-200 group-hover:border-gold/50 sm:p-8 motion-reduce:transition-none">
+          <img
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 h-full w-[58%] object-cover object-[center_28%] opacity-25 mix-blend-screen sm:w-[48%]"
+            src={worldCupImage}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#101713] via-[#101713]/85 to-transparent"
+          />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-10 right-2 text-[132px] font-black leading-none tracking-[-0.09em] text-white/[0.025] sm:right-5 sm:text-[180px]"
+            className="pointer-events-none absolute -bottom-10 right-2 z-[1] text-[132px] font-black leading-none tracking-[-0.09em] text-white/[0.025] sm:right-5 sm:text-[180px]"
           >
             {tournament.year}
           </span>

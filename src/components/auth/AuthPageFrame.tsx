@@ -2,6 +2,7 @@ import { Trophy } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../../auth/useAuth'
+import welcomeImage from '../../assets/WelcomeImg.png'
 
 interface AuthPageFrameProps {
   eyebrow: string
@@ -21,8 +22,18 @@ export function AuthPageFrame({
   const { configured } = useAuth()
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-10 sm:px-6">
-      <div className="w-full max-w-[440px]">
+    <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden px-4 py-10 sm:px-6">
+      <img
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-20 size-full object-cover object-center opacity-35"
+        src={welcomeImage}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(7,11,9,0.82),rgba(7,11,9,0.68)_48%,rgba(7,11,9,0.86)),linear-gradient(0deg,rgba(7,11,9,0.55),transparent_55%)]"
+      />
+      <div className="relative w-full max-w-[440px]">
         <Link
           className="mx-auto mb-8 flex w-fit items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-accent"
           to={configured ? '/' : '/setup'}
@@ -30,10 +41,10 @@ export function AuthPageFrame({
           <span className="grid size-10 place-items-center rounded-xl bg-accent text-ink-950">
             <Trophy aria-hidden="true" size={19} strokeWidth={2.2} />
           </span>
-          <span className="text-sm font-bold text-white">Cousins Cup</span>
+          <span className="text-2xl font-bold text-white">Cousins Cup</span>
         </Link>
 
-        <section className="rounded-3xl border border-line bg-panel p-6 shadow-[0_24px_100px_rgba(0,0,0,0.28)] sm:p-8">
+        <section className="rounded-3xl border border-line/90 bg-panel/15 p-6 shadow-[0_24px_100px_rgba(0,0,0,0.42)] backdrop-blur-md sm:p-8">
           <p className="text-[10px] font-bold tracking-[0.2em] text-accent">
             {eyebrow}
           </p>
