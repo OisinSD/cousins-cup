@@ -55,11 +55,11 @@ export function LoginPage() {
 
   return (
     <AuthPageFrame
-      description="Sign in to your private tournament workspace."
+      description="Sign in to the cousins cup app"
       eyebrow="WELCOME BACK"
       footer={
         <>
-          New to the Cup?{' '}
+          New to the family?{' '}
           <Link className="font-semibold text-accent hover:underline" to="/register">
             Create an account
           </Link>

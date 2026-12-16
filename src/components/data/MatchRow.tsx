@@ -51,7 +51,7 @@ export function MatchRow({
   if (variant === 'scoreboard') {
     const scoreboard = (
       <article
-        className={`rounded-2xl border bg-panel p-3.5 transition sm:p-4 ${
+        className={`rounded-2xl border bg-panel p-2.5 transition sm:p-4 ${
           match.status === 'in-progress'
             ? 'live-card border-live/40 shadow-[inset_3px_0_0_0_rgba(239,62,69,0.85)]'
             : match.status === 'completed'
@@ -80,7 +80,7 @@ export function MatchRow({
           )}
         </div>
 
-        <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4">
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 sm:gap-3">
           <ScoreboardPlayer
             badgePath={match.homeTeamId
               ? teamBadgePathsById?.get(match.homeTeamId)
@@ -90,8 +90,8 @@ export function MatchRow({
             teamName={homeTeamName}
             winner={winnerPlayerId === match.homePlayerId}
           />
-          <div className="min-w-[4.25rem] text-center">
-            <p className={`text-xl font-bold tabular-nums sm:text-2xl ${
+          <div className="min-w-[3.25rem] text-center">
+            <p className={`whitespace-nowrap text-lg font-bold tabular-nums sm:text-2xl ${
               match.score && match.status !== 'scheduled' && match.status !== 'postponed'
                 ? 'text-white'
                 : 'text-muted'
@@ -134,7 +134,7 @@ export function MatchRow({
   }
 
   const content = (
-    <SurfaceCard className="p-4 sm:p-5">
+    <SurfaceCard className="p-3 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Badge>{formatMatchStage(match.stage)}</Badge>
@@ -150,31 +150,31 @@ export function MatchRow({
         )}
       </div>
 
-      <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 sm:gap-3">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-white">
+          <p className="truncate text-[11px] font-semibold text-white sm:text-sm">
             {homePlayer?.displayName ?? 'Player details unavailable'}
             {highlightPlayerId === match.homePlayerId && (
-              <span className="ml-1.5 text-[10px] font-medium text-accent">You</span>
+              <span className="ml-1 text-[9px] font-medium text-accent sm:ml-1.5 sm:text-[10px]">You</span>
             )}
           </p>
-          <p className="mt-1 truncate text-[11px] text-muted">
+          <p className="mt-0.5 truncate text-[9px] text-muted sm:mt-1 sm:text-[11px]">
             {getTeamName(match.homeTeamId, teamNamesById)}
           </p>
         </div>
-        <p className="min-w-12 text-center text-lg font-semibold tabular-nums text-white">
+        <p className="min-w-[3.25rem] whitespace-nowrap text-center text-sm font-semibold tabular-nums text-white sm:text-lg">
           {match.score && (match.status === 'completed' || match.status === 'in-progress')
             ? `${match.score.home} – ${match.score.away}`
             : 'vs'}
         </p>
         <div className="min-w-0 text-right">
-          <p className="truncate text-sm font-semibold text-white">
+          <p className="truncate text-[11px] font-semibold text-white sm:text-sm">
             {awayPlayer?.displayName ?? 'Player details unavailable'}
             {highlightPlayerId === match.awayPlayerId && (
-              <span className="ml-1.5 text-[10px] font-medium text-accent">You</span>
+              <span className="ml-1 text-[9px] font-medium text-accent sm:ml-1.5 sm:text-[10px]">You</span>
             )}
           </p>
-          <p className="mt-1 truncate text-[11px] text-muted">
+          <p className="mt-0.5 truncate text-[9px] text-muted sm:mt-1 sm:text-[11px]">
             {getTeamName(match.awayTeamId, teamNamesById)}
           </p>
         </div>
@@ -211,18 +211,20 @@ function ScoreboardPlayer({
   align?: 'left' | 'right'
 }) {
   return (
-    <div className={`flex min-w-0 items-center gap-2 ${align === 'right' ? 'flex-row-reverse text-right' : ''}`}>
+    <div className={`flex min-w-0 items-center gap-1 sm:gap-2 ${
+      align === 'right' ? 'flex-row-reverse text-right' : ''
+    }`}>
       <TeamCrest name={teamName} path={badgePath} />
       <div className="min-w-0">
-        <p className={`truncate text-xs font-semibold sm:text-sm ${
+        <p className={`truncate text-[11px] font-semibold sm:text-sm ${
           winner ? 'text-accent' : 'text-white'
         }`}>
           {name}
           {highlight && (
-            <span className="ml-1.5 text-[9px] font-medium text-accent">You</span>
+            <span className="ml-1 text-[9px] font-medium text-accent sm:ml-1.5">You</span>
           )}
         </p>
-        <p className="mt-0.5 truncate text-[10px] text-muted">
+        <p className="mt-0.5 truncate text-[9px] text-muted sm:text-[10px]">
           {teamName}
         </p>
       </div>

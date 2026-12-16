@@ -20,7 +20,7 @@ import {
   formatTournamentStatus,
 } from '../utils/competitionFormat'
 import { getAuthErrorMessage } from '../utils/authErrors'
-import worldCupImage from '../assets/worldCup.pgn.png'
+import featuredTournamentImage from '../assets/FC27.avif'
 
 export function OverviewPage() {
   const { user } = useAuth()
@@ -102,7 +102,7 @@ function AuthenticatedOverviewPage({ playerId }: { playerId: string }) {
   return (
     <>
       <PageHeading
-        description="Your place for the latest Cousins Cup fixtures, results, and season updates."
+        description="Another year. Another chance to take the trophy."
         eyebrow="COUSINS CUP / OVERVIEW"
         title={data?.profile ? `Welcome back, ${data.profile.displayName}.` : 'Your tournament hub.'}
       />
@@ -193,8 +193,8 @@ function AuthenticatedOverviewPage({ playerId }: { playerId: string }) {
                     <EmptyState
                       description={
                         data.currentTournament
-                          ? 'No scheduled fixtures are recorded for this tournament yet.'
-                          : 'When a tournament schedules a fixture, it will appear here.'
+                          ? 'No fixtures lined up just yet. Check back when the schedule is set.'
+                          : 'A new season will appear here once it has been created.'
                       }
                       icon={Trophy}
                       title="No upcoming fixtures"
@@ -210,14 +210,14 @@ function AuthenticatedOverviewPage({ playerId }: { playerId: string }) {
                       RECENT SCORES
                     </p>
                     <h2 className="mt-1 text-base font-semibold text-white">
-                      Latest results
+                      Recent battles
                     </h2>
                   </div>
                   <Link
                     className="text-[11px] font-semibold text-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     to="/history"
                   >
-                    Season archive
+                    Relive past Cups
                   </Link>
                 </div>
                 {recentMatches.length > 0 ? (
@@ -315,9 +315,9 @@ function FeaturedTournament({
     return (
       <SurfaceCard className="overflow-hidden">
         <EmptyState
-          description="A tournament will be featured here once one has been created."
+          description="When the next Cup is created, it will take centre stage here."
           icon={Trophy}
-          title="No tournaments yet"
+          title="No Cup just yet"
         />
         <div className="border-t border-line px-5 py-4 text-center">
           <Link
@@ -349,20 +349,25 @@ function FeaturedTournament({
         className="group block overflow-hidden rounded-2xl border border-gold/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
         to={destination}
       >
-        <div className="featured-tournament relative min-h-[310px] overflow-hidden p-5 transition duration-200 group-hover:border-gold/50 sm:p-8 motion-reduce:transition-none">
-          <img
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 h-full w-[58%] object-cover object-[center_28%] opacity-25 mix-blend-screen sm:w-[48%]"
-            src={worldCupImage}
-          />
+        <div className="featured-tournament relative min-h-[280px] overflow-hidden p-5 transition duration-200 group-hover:border-gold/50 sm:min-h-[310px] sm:p-8 motion-reduce:transition-none">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#101713] via-[#101713]/85 to-transparent"
+            className="pointer-events-none absolute inset-y-0 right-0 z-0 flex w-[58%] items-center justify-center sm:w-[48%]"
+          >
+            <img
+              alt=""
+              className="max-h-full max-w-full object-contain opacity-30 mix-blend-screen"
+              decoding="async"
+              src={featuredTournamentImage}
+            />
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#111a14] via-[#111a14]/85 to-transparent"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-10 right-2 z-[1] text-[132px] font-black leading-none tracking-[-0.09em] text-white/[0.025] sm:right-5 sm:text-[180px]"
+            className="pointer-events-none absolute -bottom-10 right-2 z-[2] text-[132px] font-black leading-none tracking-[-0.09em] text-white/[0.025] sm:right-5 sm:text-[180px]"
           >
             {tournament.year}
           </span>
@@ -384,12 +389,12 @@ function FeaturedTournament({
               </span>
             </div>
 
-            <div className="mt-7 flex flex-wrap items-end justify-between gap-5">
+            <div className="mt-5 flex flex-wrap items-end justify-between gap-4 sm:mt-7 sm:gap-5">
               <div>
                 <p className="text-[11px] font-bold tracking-[0.22em] text-white/55">
                   {tournament.year}
                 </p>
-                <h2 className="mt-2 max-w-3xl text-4xl font-black leading-[0.95] tracking-[-0.055em] text-white sm:text-6xl">
+                <h2 className="mt-2 max-w-3xl text-3xl font-black leading-[0.95] tracking-[-0.055em] text-white sm:text-6xl">
                   {tournament.name}
                 </h2>
                 <p className="mt-4 text-xs font-semibold tracking-[0.08em] text-white/65">
@@ -403,7 +408,7 @@ function FeaturedTournament({
               </div>
               <div className="flex items-center gap-3">
                 <span className="hidden text-right text-[10px] font-bold tracking-[0.14em] text-gold sm:block">
-                  ENTER
+                  {tournament.status === 'completed' ? 'VIEW' : 'ENTER'}
                   <br />
                   TOURNAMENT
                 </span>
@@ -413,7 +418,7 @@ function FeaturedTournament({
               </div>
             </div>
 
-            <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-gold/15 pt-5 sm:grid-cols-4">
+            <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-gold/15 pt-4 sm:mt-7 sm:grid-cols-4 sm:pt-5">
               <SummaryMetric
                 label="Players"
                 value={data.participantCount === null ? 'Not recorded' : data.participantCount}

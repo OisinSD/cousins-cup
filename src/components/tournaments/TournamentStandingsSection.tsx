@@ -128,24 +128,27 @@ function GroupDetails({
           </p>
         </div>
         {standings.length > 0 ? (
-          <div className="overflow-x-auto">
+          <div className="md:overflow-x-auto">
             <table
               aria-label={`${group.name} standings`}
-              className="w-full min-w-[730px] text-left text-xs"
+              className="w-full table-fixed text-left text-[11px] md:min-w-[730px] md:table-auto md:text-xs"
             >
               <thead className="bg-white/[0.02] text-[10px] font-semibold tracking-wide text-muted">
                 <tr>
-                  <th className="px-3 py-3">Pos</th>
-                  <th className="px-3 py-3">Player</th>
-                  <th className="px-3 py-3">Team</th>
-                  <th className="px-2 py-3 text-center">P</th>
-                  <th className="px-2 py-3 text-center">W</th>
-                  <th className="px-2 py-3 text-center">D</th>
-                  <th className="px-2 py-3 text-center">L</th>
-                  <th className="px-2 py-3 text-center">GF</th>
-                  <th className="px-2 py-3 text-center">GA</th>
-                  <th className="px-2 py-3 text-center">GD</th>
-                  <th className="px-3 py-3 text-right">Pts</th>
+                  <th className="w-9 px-1 py-3 md:w-auto md:px-3">
+                    <span className="md:hidden">#</span>
+                    <span className="hidden md:inline">Pos</span>
+                  </th>
+                  <th className="px-1 py-3 md:px-3">Player</th>
+                  <th className="hidden px-3 py-3 md:table-cell">Team</th>
+                  <th className="w-8 px-1 py-3 text-center md:w-auto md:px-2">P</th>
+                  <th className="hidden px-2 py-3 text-center md:table-cell">W</th>
+                  <th className="hidden px-2 py-3 text-center md:table-cell">D</th>
+                  <th className="hidden px-2 py-3 text-center md:table-cell">L</th>
+                  <th className="hidden px-2 py-3 text-center md:table-cell">GF</th>
+                  <th className="hidden px-2 py-3 text-center md:table-cell">GA</th>
+                  <th className="w-10 px-1 py-3 text-center md:w-auto md:px-2">GD</th>
+                  <th className="w-11 px-1 py-3 text-center md:w-auto md:px-3 md:text-right">Pts</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -168,38 +171,42 @@ function GroupDetails({
 
                   return (
                     <tr
-                      className={
-                        isCurrentPlayer
+                      className={qualifies
+                        ? 'bg-success/[0.08]'
+                        : isCurrentPlayer
                           ? 'bg-accent/[0.08]'
-                          : qualifies
-                            ? 'bg-accent/[0.04]'
-                            : undefined
-                      }
+                          : undefined}
                       key={standing.playerId}
                     >
-                      <td className={`border-l-2 px-3 py-3 font-semibold tabular-nums ${
-                        qualifies ? 'border-accent text-accent' : 'border-transparent text-muted'
+                      <td className={`border-l-2 px-1 py-3 font-semibold tabular-nums md:px-3 ${
+                        qualifies ? 'border-success text-success' : 'border-transparent text-muted'
                       }`}>
                         <span className="inline-flex min-w-5 justify-center">
                           {standing.position ?? '—'}
                         </span>
                       </td>
-                      <td className="max-w-52 px-3 py-3">
-                        <span className="truncate font-medium text-white">
+                      <td className="max-w-52 px-1 py-3 md:px-3">
+                        <span className="block truncate font-medium text-white">
                           {player?.displayName ?? 'Player details unavailable'}
                         </span>
                         {isCurrentPlayer && (
-                          <span className="ml-2 rounded-full bg-accent/10 px-2 py-0.5 text-[9px] font-semibold text-accent">
+                          <span className="mt-1 inline-block rounded-full bg-accent/10 px-1.5 py-0.5 text-[9px] font-semibold text-accent md:ml-2 md:mt-0 md:px-2">
                             You
                           </span>
                         )}
                         {qualifies && (
-                          <span className="ml-2 rounded-full border border-accent/30 px-2 py-0.5 text-[9px] font-semibold text-accent">
-                            Qualifies
+                          <span
+                            className="ml-1 mt-1 inline-block rounded-full border border-success/30 px-1.5 py-0.5 text-[9px] font-semibold text-success md:ml-2 md:mt-0 md:px-2"
+                          >
+                            <span aria-hidden="true" className="md:hidden">Q</span>
+                            <span className="sr-only md:not-sr-only md:inline">Qualifies</span>
                           </span>
                         )}
+                        <span className="mt-0.5 block truncate text-[10px] text-muted md:hidden">
+                          {teamName}
+                        </span>
                       </td>
-                      <td className="max-w-48 px-3 py-3">
+                      <td className="hidden max-w-48 px-3 py-3 md:table-cell">
                         <span className="flex min-w-0 items-center gap-2 text-muted">
                           {participant?.selectedTeamId && (
                             <TeamCrest name={teamName} path={teamBadgePath} />
@@ -208,19 +215,20 @@ function GroupDetails({
                         </span>
                       </td>
                       <StatCell value={standing.played} />
-                      <StatCell value={standing.wins} />
-                      <StatCell value={standing.draws} />
-                      <StatCell value={standing.losses} />
-                      <StatCell value={standing.goalsFor} />
-                      <StatCell value={standing.goalsAgainst} />
+                      <StatCell className="hidden md:table-cell" value={standing.wins} />
+                      <StatCell className="hidden md:table-cell" value={standing.draws} />
+                      <StatCell className="hidden md:table-cell" value={standing.losses} />
+                      <StatCell className="hidden md:table-cell" value={standing.goalsFor} />
+                      <StatCell className="hidden md:table-cell" value={standing.goalsAgainst} />
                       <StatCell
+                        className="px-1 md:px-2"
                         value={
                           standing.goalDifference > 0
                             ? `+${standing.goalDifference}`
                             : standing.goalDifference
                         }
                       />
-                      <td className="px-3 py-3 text-right font-bold tabular-nums text-accent">
+                      <td className="px-1 py-3 text-center font-bold tabular-nums text-accent md:px-3 md:text-right">
                         {standing.points}
                       </td>
                     </tr>
@@ -301,9 +309,15 @@ function GroupDetails({
   )
 }
 
-function StatCell({ value }: { value: number | string }) {
+function StatCell({
+  className = '',
+  value,
+}: {
+  className?: string
+  value: number | string
+}) {
   return (
-    <td className="px-2 py-3 text-center tabular-nums text-muted">
+    <td className={`px-1 py-3 text-center tabular-nums text-muted md:px-2 ${className}`}>
       {value}
     </td>
   )

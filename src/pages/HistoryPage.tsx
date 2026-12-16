@@ -4,8 +4,8 @@ import { Link } from 'react-router'
 import type { DocumentData, QueryDocumentSnapshot } from 'firebase/firestore'
 import { AsyncState } from '../components/data/AsyncState'
 import { EmptyState } from '../components/ui/EmptyState'
-import { PageHeading } from '../components/ui/PageHeading'
 import { SurfaceCard } from '../components/ui/SurfaceCard'
+import winnerImage from '../assets/CousinsCupWinner2024.png'
 import {
   getTournamentPage,
   getTournamentWinners,
@@ -81,11 +81,35 @@ export function HistoryPage() {
 
   return (
     <>
-      <PageHeading
-        description="Revisit past seasons, final placements, and the fixtures that made them."
-        eyebrow="THE ARCHIVE"
-        title="Tournament history"
-      />
+      <header className="relative isolate overflow-hidden border border-gold/20 bg-panel px-5 py-7 sm:px-8 sm:py-9">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-0 flex w-[42%] items-center justify-end"
+        >
+          <img
+            alt=""
+            className="max-h-full max-w-full object-contain object-right opacity-35"
+            decoding="async"
+            loading="lazy"
+            src={winnerImage}
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#121a15] via-[#121a15]/90 to-[#121a15]/25"
+        />
+        <div className="relative z-10 max-w-2xl">
+          <p className="text-[10px] font-black tracking-[0.22em] text-gold">
+            THE ARCHIVE
+          </p>
+          <h1 className="mt-3 text-3xl font-black tracking-[-0.05em] text-white sm:text-4xl">
+            Cousins Cup history
+          </h1>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-muted">
+            Every season leaves a story. Revisit the champions and matches that made them.
+          </p>
+        </div>
+      </header>
 
       <AsyncState
         error={error}
@@ -104,7 +128,9 @@ export function HistoryPage() {
                     key={tournament.id}
                     to={`/history/${tournament.id}`}
                   >
-                    <SurfaceCard className="flex h-full flex-col p-5 transition group-hover:border-white/20 group-hover:bg-white/[0.04] sm:p-6">
+                    <SurfaceCard className={`flex h-full flex-col p-5 transition group-hover:border-white/20 group-hover:bg-white/[0.04] sm:p-6 ${
+                      winner ? 'border-gold/30 bg-gold/[0.025]' : ''
+                    }`}>
                       <div className="flex items-start justify-between gap-3">
                         <span className="grid size-10 place-items-center rounded-xl border border-line bg-white/[0.03] text-accent">
                           <Archive aria-hidden="true" size={18} />
@@ -123,10 +149,12 @@ export function HistoryPage() {
                           : ''}
                       </p>
                       <div className="mt-5 flex min-h-11 items-center gap-2 border-t border-line pt-4 text-xs">
-                        <Trophy aria-hidden="true" className="shrink-0 text-accent" size={15} />
+                        <Trophy aria-hidden="true" className={`shrink-0 ${
+                          winner ? 'text-gold' : 'text-accent'
+                        }`} size={15} />
                         {winner ? (
                           <span className="truncate font-medium text-white">
-                            Champion: {winner.displayName}
+                            Cup champion: {winner.displayName}
                           </span>
                         ) : (
                           <span className="text-muted">
@@ -145,13 +173,13 @@ export function HistoryPage() {
                 description={
                   hasMore
                     ? 'No completed seasons were found on this page. Load more to check earlier records.'
-                    : 'Completed tournaments will be collected here when the season archive is available.'
+                    : 'No completed seasons yet. They will be collected here when a Cup is complete.'
                 }
                 icon={Archive}
                 title={
                   hasMore
                     ? 'No completed seasons on this page'
-                    : 'No archived tournaments yet'
+                    : 'No archived Cups yet'
                 }
               />
             </SurfaceCard>

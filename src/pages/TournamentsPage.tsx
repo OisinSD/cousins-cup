@@ -110,11 +110,11 @@ export function TournamentsPage() {
               <EmptyState
                 description={
                   role === 'admin'
-                    ? 'Create a tournament to start a new Cousins Cup season.'
+                    ? 'Start by creating the first edition of the Cup.'
                     : 'Tournaments will appear here when an administrator creates a season.'
                 }
                 icon={Trophy}
-                title="No tournaments yet"
+                title="No tournaments just yet"
               />
             </SurfaceCard>
           )}
@@ -183,8 +183,7 @@ function CreateTournamentForm({ onCreated }: { onCreated: () => void }) {
         <div>
           <h2 className="text-sm font-semibold text-white">Create a tournament</h2>
           <p className="mt-1 text-xs leading-5 text-muted">
-            Add the season details first, then choose which registered players
-            are participating.
+            Set up the new edition, then choose who will take part.
           </p>
         </div>
       </div>

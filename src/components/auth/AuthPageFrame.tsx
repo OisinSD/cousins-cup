@@ -41,7 +41,7 @@ export function AuthPageFrame({
           <span className="grid size-10 place-items-center rounded-xl bg-accent text-ink-950">
             <Trophy aria-hidden="true" size={19} strokeWidth={2.2} />
           </span>
-          <span className="text-2xl font-bold text-white">Cousins Cup</span>
+          <span className="text-[40px] font-bold text-white">Cousins Cup</span>
         </Link>
 
         <section className="rounded-3xl border border-line/90 bg-panel/15 p-6 shadow-[0_24px_100px_rgba(0,0,0,0.42)] backdrop-blur-md sm:p-8">
@@ -72,8 +72,8 @@ export function AuthPageFrame({
           </div>
         </section>
 
-        <p className="mt-6 text-center text-[10px] font-medium tracking-[0.12em] text-muted/70">
-          A PRIVATE SPACE FOR THE COUSINS CUP
+        <p className="mt-6 text-center text-[8px] font-medium tracking-[0.12em] text-muted/70">
+          Oisin Will Win This Year
         </p>
       </div>
     </main>

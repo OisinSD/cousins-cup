@@ -15,7 +15,7 @@ export function AppLayout() {
       <div className="min-w-0 flex-1">
         <TopBar />
         <main
-          className="mx-auto w-full max-w-[1440px] px-4 pb-12 pt-8 sm:px-7 sm:pt-10 lg:px-10"
+          className="mx-auto w-full max-w-[1440px] px-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-6 sm:px-7 sm:pt-8 md:pb-12 md:pt-10 lg:px-10"
           id="main-content"
         >
           <Outlet />

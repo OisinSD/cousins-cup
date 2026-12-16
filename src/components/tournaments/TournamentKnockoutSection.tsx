@@ -391,7 +391,8 @@ function KnockoutBracketColumns({
         </div>
       </div>
       <p className="mt-2 text-[10px] text-muted">
-        Select a match to view its date, score and result details.
+        Swipe horizontally to explore the bracket. Select a match for its date,
+        score and result details.
       </p>
     </section>
   )
@@ -479,28 +480,25 @@ function KnockoutMatchCard({
             : formatBracketMatchStatus(match.status)}
         </Badge>
       </div>
-      <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-center">
-      <BracketEntrant
-        archive={archive}
-        isWinner={Boolean(match.winnerId && match.winnerId === match.home.playerId)}
-        name={homeName}
-        slot={match.home}
-      />
-      <span className="pl-2 text-xs font-bold tabular-nums text-white">
-        {savedMatch?.score?.home ?? '–'}
-      </span>
-      </div>
-      <div className="my-1 border-t border-line" />
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center">
-      <BracketEntrant
-        archive={archive}
-        isWinner={Boolean(match.winnerId && match.winnerId === match.away.playerId)}
-        name={awayName}
-        slot={match.away}
-      />
-      <span className="pl-2 text-xs font-bold tabular-nums text-white">
-        {savedMatch?.score?.away ?? '–'}
-      </span>
+      <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1">
+        <BracketEntrant
+          archive={archive}
+          isWinner={Boolean(match.winnerId && match.winnerId === match.home.playerId)}
+          name={homeName}
+          slot={match.home}
+        />
+        <span className="min-w-[2.25rem] whitespace-nowrap text-center text-[10px] font-bold tabular-nums text-white">
+          {savedMatch?.score
+            ? `${savedMatch.score.home}–${savedMatch.score.away}`
+            : 'vs'}
+        </span>
+        <BracketEntrant
+          align="right"
+          archive={archive}
+          isWinner={Boolean(match.winnerId && match.winnerId === match.away.playerId)}
+          name={awayName}
+          slot={match.away}
+        />
       </div>
     </div>
   )
@@ -538,11 +536,13 @@ function KnockoutMatchCard({
 }
 
 function BracketEntrant({
+  align = 'left',
   archive,
   isWinner,
   name,
   slot,
 }: {
+  align?: 'left' | 'right'
   archive: TournamentArchive
   isWinner: boolean
   name: string
@@ -553,7 +553,9 @@ function BracketEntrant({
     : 'Team not selected'
 
   return (
-    <div className="flex min-w-0 items-center gap-2">
+    <div className={`flex min-w-0 items-center gap-1 ${
+      align === 'right' ? 'flex-row-reverse text-right' : ''
+    }`}>
       {slot.teamId && (
         <TeamCrest
           name={teamName}

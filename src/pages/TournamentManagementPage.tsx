@@ -13,6 +13,7 @@ import { TournamentGroupSetup } from '../components/tournaments/TournamentGroupS
 import { TournamentKnockoutSection } from '../components/tournaments/TournamentKnockoutSection'
 import { TournamentMatchesSection } from '../components/tournaments/TournamentMatchesSection'
 import { TournamentStandingsSection } from '../components/tournaments/TournamentStandingsSection'
+import tournamentBackdrop from '../assets/FC27.avif'
 import {
   getPlayerDirectoryData,
   getTournamentArchive,
@@ -77,7 +78,12 @@ function LoadedTournamentManagementPage({
   const [statusBusy, setStatusBusy] = useState(false)
   const [statusError, setStatusError] = useState('')
   const [statusSuccess, setStatusSuccess] = useState('')
-  const [activeTab, setActiveTab] = useState<TournamentTab>('overview')
+  const [selectedTab, setSelectedTab] = useState<{
+    tournamentId: string
+    tab: TournamentTab
+  } | null>(null)
+  const activeTab =
+    selectedTab?.tournamentId === tournamentId ? selectedTab.tab : null
 
   useEffect(() => {
     let active = true
@@ -99,6 +105,14 @@ function LoadedTournamentManagementPage({
         setNotFound(tournamentArchive === null)
         setPlayers(playerDirectory)
         if (tournamentArchive) {
+          setSelectedTab((currentSelection) =>
+            currentSelection?.tournamentId === tournamentId
+              ? currentSelection
+              : {
+                  tournamentId,
+                  tab: getDefaultTournamentTab(tournamentArchive),
+                },
+          )
           setStatusDraft(tournamentArchive.tournament.status)
         }
       })
@@ -209,22 +223,31 @@ function LoadedTournamentManagementPage({
 
             <nav
               aria-label="Tournament sections"
-              className="sticky top-0 z-20 -mx-4 mt-6 border-b border-line bg-canvas/95 px-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+              className="app-nav-scroll sticky top-0 z-20 -mx-4 mt-6 overflow-x-auto border-b border-line bg-canvas/95 px-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
             >
-              <div className="flex min-w-max gap-1 overflow-x-auto">
+              <div className="flex w-max min-w-full gap-1">
                 {tabs.map((tab) => (
                   <button
                     aria-current={activeTab === tab.id ? 'page' : undefined}
-                    className={`min-h-12 border-b-2 px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:px-4 ${
+                    className={`min-h-12 shrink-0 whitespace-nowrap border-b-2 px-2 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:px-4 sm:text-xs ${
                       activeTab === tab.id
                         ? 'border-accent text-accent'
                         : 'border-transparent text-muted hover:text-white'
                     }`}
                     key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
+                    onClick={() => setSelectedTab({ tournamentId, tab: tab.id })}
                     type="button"
                   >
-                    {tab.label}
+                    <span className="md:hidden">
+                      {tab.id === 'fixtures'
+                        ? 'Matches'
+                        : tab.id === 'knockout'
+                          ? 'Knockout'
+                          : tab.id === 'management'
+                            ? 'Manage'
+                            : tab.label}
+                    </span>
+                    <span className="hidden md:inline">{tab.label}</span>
                   </button>
                 ))}
               </div>
@@ -399,6 +422,39 @@ function LoadedTournamentManagementPage({
   )
 }
 
+function getDefaultTournamentTab(archive: TournamentArchive): TournamentTab {
+  const { tournament } = archive
+  if (tournament.status === 'completed') return 'overview'
+
+  const hasKnockoutTab =
+    tournament.format === 'group-stage' || tournament.format === 'knockout'
+  if (
+    hasKnockoutTab
+    && (
+      tournament.currentStage === 'qualification'
+      || tournament.currentStage === 'knockout'
+      || archive.matches.some((match) => match.stage !== 'group')
+      || (tournament.format === 'knockout' && archive.matches.length > 0)
+    )
+  ) {
+    return 'knockout'
+  }
+
+  if (
+    (tournament.format === 'group-stage' || tournament.format === 'round-robin')
+    && tournament.status === 'in-progress'
+    && (
+      archive.groups.length > 0
+      || archive.matches.some((match) => match.stage === 'group')
+      || tournament.fixtureGenerationComplete === true
+    )
+  ) {
+    return 'groups'
+  }
+
+  return 'overview'
+}
+
 function TournamentHeader({ archive }: { archive: TournamentArchive }) {
   const { tournament } = archive
   const title = tournament.name.includes(String(tournament.year))
@@ -414,6 +470,7 @@ function TournamentHeader({ archive }: { archive: TournamentArchive }) {
   const completedWinner = tournament.status === 'completed'
     ? archive.playersById.get(tournament.winnerId ?? '')?.displayName
     : null
+  const isInProgress = tournament.status === 'in-progress'
 
   return (
     <header className={`relative overflow-hidden border px-5 py-6 sm:px-7 sm:py-8 ${
@@ -421,16 +478,35 @@ function TournamentHeader({ archive }: { archive: TournamentArchive }) {
         ? 'champion-glow border-gold/35'
         : 'featured-tournament border-gold/20'
     }`}>
+      {isInProgress && (
+        <>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-0 flex w-[42%] items-center justify-center"
+        >
+          <img
+            alt=""
+            className="max-h-full max-w-full object-contain opacity-20 mix-blend-screen"
+            decoding="async"
+            src={tournamentBackdrop}
+          />
+        </div>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#111a14] via-[#111a14]/85 to-transparent"
+          />
+        </>
+      )}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-8 right-3 text-[112px] font-black leading-none tracking-[-0.09em] text-white/[0.025] sm:text-[170px]"
+        className="pointer-events-none absolute -bottom-8 right-3 z-[2] text-[112px] font-black leading-none tracking-[-0.09em] text-white/[0.025] sm:text-[170px]"
       >
         {tournament.year}
       </span>
-      <p className="relative text-[10px] font-black tracking-[0.22em] text-gold">
+      <p className="relative z-10 text-[10px] font-black tracking-[0.22em] text-gold">
         COUSINS CUP / {tournament.year}
       </p>
-      <div className="relative mt-3 flex flex-wrap items-start justify-between gap-4">
+      <div className="relative z-10 mt-3 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-3xl font-black leading-[0.95] tracking-[-0.055em] text-white sm:text-[46px]">
             {title}
@@ -447,11 +523,11 @@ function TournamentHeader({ archive }: { archive: TournamentArchive }) {
         </div>
       </div>
       {completedWinner && (
-        <p className="relative mt-5 border-t border-gold/20 pt-4 text-sm text-white/70">
+        <p className="relative z-10 mt-5 border-t border-gold/20 pt-4 text-sm text-white/70">
           Tournament champion <span className="ml-2 font-black text-gold">{completedWinner}</span>
         </p>
       )}
-      <p className="relative mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+      <p className="relative z-10 mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
         <span>
           {archive.participants.length} {archive.participants.length === 1 ? 'participant' : 'participants'}
         </span>

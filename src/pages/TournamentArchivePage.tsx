@@ -249,36 +249,38 @@ function LoadedTournamentArchive({
                                 ? 'Overall standings'
                                 : groupNames.get(groupId) ?? groupId}
                             </h3>
-                            <div className="overflow-x-auto">
-                              <table className="w-full min-w-[560px] text-left text-xs">
+                            <div className="md:overflow-x-auto">
+                              <table className="w-full table-fixed text-left text-[11px] md:min-w-[560px] md:table-auto md:text-xs">
                                 <thead className="bg-white/[0.02] text-[10px] font-semibold tracking-wide text-muted">
                                   <tr>
-                                    <th className="px-3 py-3">#</th>
-                                    <th className="px-3 py-3">Player</th>
-                                    <th className="px-2 py-3 text-center">P</th>
-                                    <th className="px-2 py-3 text-center">W</th>
-                                    <th className="px-2 py-3 text-center">D</th>
-                                    <th className="px-2 py-3 text-center">L</th>
-                                    <th className="px-2 py-3 text-center">GD</th>
-                                    <th className="px-3 py-3 text-right">Pts</th>
+                                    <th className="w-9 px-1 py-3 md:w-auto md:px-3">#</th>
+                                    <th className="px-1 py-3 md:px-3">Player</th>
+                                    <th className="w-8 px-1 py-3 text-center md:w-auto md:px-2">P</th>
+                                    <th className="hidden px-2 py-3 text-center md:table-cell">W</th>
+                                    <th className="hidden px-2 py-3 text-center md:table-cell">D</th>
+                                    <th className="hidden px-2 py-3 text-center md:table-cell">L</th>
+                                    <th className="w-10 px-1 py-3 text-center md:w-auto md:px-2">GD</th>
+                                    <th className="w-11 px-1 py-3 text-center md:w-auto md:px-3 md:text-right">Pts</th>
                                   </tr>
                                 </thead>
                                 <tbody className="divide-y divide-line">
                                   {standings.map((standing) => (
                                     <tr key={standing.playerId}>
-                                      <td className="px-3 py-3 tabular-nums text-muted">
+                                      <td className="px-1 py-3 tabular-nums text-muted md:px-3">
                                         {standing.position ?? '—'}
                                       </td>
-                                      <td className="max-w-40 truncate px-3 py-3 font-medium text-white">
-                                        {archive.playersById.get(standing.playerId)?.displayName
-                                          ?? 'Player details unavailable'}
+                                      <td className="max-w-40 px-1 py-3 font-medium text-white md:px-3">
+                                        <span className="block truncate">
+                                          {archive.playersById.get(standing.playerId)?.displayName
+                                            ?? 'Player details unavailable'}
+                                        </span>
                                       </td>
-                                      <td className="px-2 py-3 text-center tabular-nums text-muted">{standing.played}</td>
-                                      <td className="px-2 py-3 text-center tabular-nums text-muted">{standing.wins}</td>
-                                      <td className="px-2 py-3 text-center tabular-nums text-muted">{standing.draws}</td>
-                                      <td className="px-2 py-3 text-center tabular-nums text-muted">{standing.losses}</td>
-                                      <td className="px-2 py-3 text-center tabular-nums text-muted">{standing.goalDifference}</td>
-                                      <td className="px-3 py-3 text-right font-semibold tabular-nums text-white">{standing.points}</td>
+                                      <td className="px-1 py-3 text-center tabular-nums text-muted md:px-2">{standing.played}</td>
+                                      <td className="hidden px-2 py-3 text-center tabular-nums text-muted md:table-cell">{standing.wins}</td>
+                                      <td className="hidden px-2 py-3 text-center tabular-nums text-muted md:table-cell">{standing.draws}</td>
+                                      <td className="hidden px-2 py-3 text-center tabular-nums text-muted md:table-cell">{standing.losses}</td>
+                                      <td className="px-1 py-3 text-center tabular-nums text-muted md:px-2">{standing.goalDifference}</td>
+                                      <td className="px-1 py-3 text-center font-semibold tabular-nums text-white md:px-3 md:text-right">{standing.points}</td>
                                     </tr>
                                   ))}
                                 </tbody>
