@@ -625,36 +625,8 @@ function TournamentOverview({ archive }: { archive: TournamentArchive }) {
         </section>
       )}
 
-      <section aria-labelledby="competition-snapshot-heading">
-        <div className="mb-3">
-          <p className="text-[10px] font-bold tracking-[0.16em] text-muted">
-            COMPETITION
-          </p>
-          <h2
-            className="mt-1 text-base font-semibold text-white"
-            id="competition-snapshot-heading"
-          >
-            Tournament snapshot
-          </h2>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <SnapshotMetric
-            label="Live now"
-            tone={liveMatches.length > 0 ? 'accent' : 'neutral'}
-            value={liveMatches.length}
-          />
-          <SnapshotMetric
-            label="Completed"
-            value={archive.matches.filter((match) => match.status === 'completed').length}
-          />
-          <SnapshotMetric
-            label="Upcoming"
-            value={archive.matches.filter((match) => match.status === 'scheduled').length}
-          />
-        </div>
-      </section>
-
-      <section aria-labelledby="featured-matches-heading">
+      {/* Here */}
+       <section aria-labelledby="featured-matches-heading">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-[10px] font-bold tracking-[0.16em] text-muted">
@@ -690,6 +662,34 @@ function TournamentOverview({ archive }: { archive: TournamentArchive }) {
             Fixtures and results will appear here once they are added to the tournament.
           </SurfaceCard>
         )}
+      </section>
+      <section aria-labelledby="competition-snapshot-heading">
+        <div className="mb-3">
+          <p className="text-[10px] font-bold tracking-[0.16em] text-muted">
+            COMPETITION
+          </p>
+          <h2
+            className="mt-1 text-base font-semibold text-white"
+            id="competition-snapshot-heading"
+          >
+            Tournament snapshot
+          </h2>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <SnapshotMetric
+            label="Live now"
+            tone={liveMatches.length > 0 ? 'accent' : 'neutral'}
+            value={liveMatches.length}
+          />
+          <SnapshotMetric
+            label="Completed"
+            value={archive.matches.filter((match) => match.status === 'completed').length}
+          />
+          <SnapshotMetric
+            label="Upcoming"
+            value={archive.matches.filter((match) => match.status === 'scheduled').length}
+          />
+        </div>
       </section>
     </div>
   )

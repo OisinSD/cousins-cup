@@ -102,9 +102,9 @@ function AuthenticatedOverviewPage({ playerId }: { playerId: string }) {
   return (
     <>
       <PageHeading
-        description="Another year. Another chance to take the trophy."
+        description="" 
         eyebrow="COUSINS CUP / OVERVIEW"
-        title={data?.profile ? `Welcome back, ${data.profile.displayName}.` : 'Your tournament hub.'}
+        title={data?.profile ? `Welcome, ${data.profile.displayName}.` : 'Your tournament hub.'}
       />
 
       <AsyncState
@@ -160,9 +160,9 @@ function AuthenticatedOverviewPage({ playerId }: { playerId: string }) {
               <div>
                 <div className="mb-4 flex items-end justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-bold tracking-[0.16em] text-muted">
+                    {/* <p className="text-[10px] font-bold tracking-[0.16em] text-muted">
                       SEASON SCHEDULE
-                    </p>
+                    </p> */}
                     <h2 className="mt-1 text-base font-semibold text-white">
                       Upcoming fixtures
                     </h2>
@@ -210,7 +210,7 @@ function AuthenticatedOverviewPage({ playerId }: { playerId: string }) {
                       RECENT SCORES
                     </p>
                     <h2 className="mt-1 text-base font-semibold text-white">
-                      Recent battles
+                      Recent matches
                     </h2>
                   </div>
                   <Link
@@ -350,7 +350,7 @@ function FeaturedTournament({
         to={destination}
       >
         <div className="featured-tournament relative min-h-[280px] overflow-hidden p-5 transition duration-200 group-hover:border-gold/50 sm:min-h-[310px] sm:p-8 motion-reduce:transition-none">
-          <div
+          {/* <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 right-0 z-0 flex w-[58%] items-center justify-center sm:w-[48%]"
           >
@@ -360,14 +360,27 @@ function FeaturedTournament({
               decoding="async"
               src={featuredTournamentImage}
             />
+          </div> */}
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
+          >
+            <img
+              alt=""
+              className="h-full w-[100%] object-cover object-center opacity-20"
+              decoding="async"
+              src={featuredTournamentImage}
+            />
           </div>
+
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#111a14] via-[#111a14]/85 to-transparent"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-10 right-2 z-[2] text-[132px] font-black leading-none tracking-[-0.09em] text-white/[0.025] sm:right-5 sm:text-[180px]"
+            className="pointer-events-none absolute -bottom-10 right-2 z-[2] text-[132px] font-black  tracking-[-0.09em] text-white/[0.025] sm:right-5 sm:text-[180px]"
           >
             {tournament.year}
           </span>
