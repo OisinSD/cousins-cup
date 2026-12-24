@@ -1,5 +1,5 @@
 import { Trophy } from 'lucide-react'
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { FormFeedback } from '../auth/FormFeedback'
 import { Badge } from '../ui/Badge'
 import { SurfaceCard } from '../ui/SurfaceCard'
@@ -95,7 +95,7 @@ export function TournamentKnockoutSection({
 
   return (
     <section aria-labelledby="knockout-heading" className="mt-8">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-3 sm:mb-4">
         <div>
           <p className="text-[10px] font-bold tracking-[0.16em] text-muted">
             QUALIFICATION AND BRACKET
@@ -111,7 +111,7 @@ export function TournamentKnockoutSection({
         )}
       </div>
 
-      <SurfaceCard className="p-5 sm:p-6">
+      <SurfaceCard className="p-3 sm:p-6">
         {!bracket ? (
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-start gap-3">
@@ -200,7 +200,7 @@ function BracketProgress({
   )
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3 sm:space-y-5">
       {bracket.status === 'awaiting-admin-resolution' && (
         <div>
           <h3 className="text-sm font-semibold text-white">
@@ -324,10 +324,14 @@ function KnockoutBracketColumns({
   bracket: KnockoutBracket
   matchById: ReadonlyMap<string, TournamentArchive['matches'][number]>
 }) {
+  const isCompact = useIsCompactLayout()
+  const cardHeight = isCompact ? 84 : bracketCardHeight
+  const matchStep = isCompact ? 104 : bracketMatchStep
+  const connectorWidth = isCompact ? 24 : bracketConnectorWidth
   const firstRoundMatchCount = bracket.rounds[0]?.matches.length ?? 0
   const bracketHeight = Math.max(
-    bracketCardHeight,
-    firstRoundMatchCount * bracketMatchStep - (bracketMatchStep - bracketCardHeight),
+    cardHeight,
+    firstRoundMatchCount * matchStep - (matchStep - cardHeight),
   )
 
   return (
@@ -340,20 +344,20 @@ function KnockoutBracketColumns({
           Knockout rounds
         </h3>
       </div>
-      <div className="overflow-x-auto rounded-2xl border border-line bg-ink-950/25 p-4 sm:p-5">
+      <div className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain touch-pan-x rounded-2xl border border-line bg-ink-950/25 p-2 sm:p-5">
         <div className={`flex min-w-max items-stretch ${
           bracket.rounds.length === 1 ? 'w-full justify-center' : ''
         }`}>
           {bracket.rounds.map((round, roundIndex) => {
             const level = 2 ** roundIndex
-            const offset = (bracketMatchStep * (level - 1)) / 2
-            const matchGap = bracketMatchStep * level - bracketCardHeight
+            const offset = (matchStep * (level - 1)) / 2
+            const matchGap = matchStep * level - cardHeight
             const isFinalRound = roundIndex === bracket.rounds.length - 1
 
             return (
               <div className="contents" key={round.round}>
                 <div className="w-64 shrink-0">
-                  <h4 className={`mb-3 text-[10px] font-bold uppercase tracking-[0.14em] ${
+                  <h4 className={`mb-2 text-[10px] font-bold uppercase tracking-[0.14em] sm:mb-3 ${
                     isFinalRound ? 'text-accent' : 'text-muted'
                   }`}>
                     {formatMatchStage(round.stage)}
@@ -380,7 +384,10 @@ function KnockoutBracketColumns({
                 </div>
                 {roundIndex < bracket.rounds.length - 1 && (
                   <BracketConnectors
+                    cardHeight={cardHeight}
+                    connectorWidth={connectorWidth}
                     height={bracketHeight}
+                    matchStep={matchStep}
                     matchCount={round.matches.length}
                     roundIndex={roundIndex}
                   />
@@ -399,35 +406,41 @@ function KnockoutBracketColumns({
 }
 
 function BracketConnectors({
+  cardHeight,
+  connectorWidth,
   height,
   matchCount,
+  matchStep,
   roundIndex,
 }: {
+  cardHeight: number
+  connectorWidth: number
   height: number
   matchCount: number
+  matchStep: number
   roundIndex: number
 }) {
   const level = 2 ** roundIndex
-  const offset = (bracketMatchStep * (level - 1)) / 2
-  const targetOffset = (bracketMatchStep * (level * 2 - 1)) / 2
+  const offset = (matchStep * (level - 1)) / 2
+  const targetOffset = (matchStep * (level * 2 - 1)) / 2
 
   return (
     <svg
       aria-hidden="true"
-      className="mt-[30px] shrink-0 overflow-visible text-accent/30"
+      className="mt-5 shrink-0 overflow-visible text-accent/30 sm:mt-[30px]"
       height={height}
-      width={bracketConnectorWidth}
+      width={connectorWidth}
     >
       {Array.from({ length: matchCount }, (_, index) => {
         const fromY =
-          offset + bracketCardHeight / 2 + index * bracketMatchStep * level
+          offset + cardHeight / 2 + index * matchStep * level
         const targetY =
           targetOffset
-          + bracketCardHeight / 2
-          + Math.floor(index / 2) * bracketMatchStep * level * 2
+          + cardHeight / 2
+          + Math.floor(index / 2) * matchStep * level * 2
         return (
           <path
-            d={`M 0 ${fromY} H ${bracketConnectorWidth / 2} V ${targetY} H ${bracketConnectorWidth}`}
+            d={`M 0 ${fromY} H ${connectorWidth / 2} V ${targetY} H ${connectorWidth}`}
             fill="none"
             key={index}
             stroke="currentColor"
@@ -437,6 +450,23 @@ function BracketConnectors({
       })}
     </svg>
   )
+}
+
+function useIsCompactLayout() {
+  const [isCompact, setIsCompact] = useState(
+    () => window.matchMedia('(max-width: 639px)').matches,
+  )
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 639px)')
+    const updateCompactLayout = () => setIsCompact(mediaQuery.matches)
+    mediaQuery.addEventListener('change', updateCompactLayout)
+    updateCompactLayout()
+
+    return () => mediaQuery.removeEventListener('change', updateCompactLayout)
+  }, [])
+
+  return isCompact
 }
 
 function KnockoutMatchCard({
@@ -454,7 +484,7 @@ function KnockoutMatchCard({
   const awayName = getEntrantName(match.away, archive)
   const content = (
     <div
-      className={`flex h-[112px] flex-col justify-center rounded-xl border p-3 ${
+      className={`flex h-[84px] flex-col justify-center rounded-xl border p-2 sm:h-[112px] sm:p-3 ${
         isFinal
           ? 'border-accent/40 bg-accent/[0.05] shadow-[0_0_24px_rgba(209,255,101,0.06)]'
           : match.status === 'completed'
@@ -480,14 +510,14 @@ function KnockoutMatchCard({
             : formatBracketMatchStatus(match.status)}
         </Badge>
       </div>
-      <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1">
+      <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 sm:mt-2">
         <BracketEntrant
           archive={archive}
           isWinner={Boolean(match.winnerId && match.winnerId === match.home.playerId)}
           name={homeName}
           slot={match.home}
         />
-        <span className="min-w-[2.25rem] whitespace-nowrap text-center text-[10px] font-bold tabular-nums text-white">
+        <span className="min-w-[2.25rem] whitespace-nowrap text-center text-[9px] font-bold tabular-nums text-white sm:text-[10px]">
           {savedMatch?.score
             ? `${savedMatch.score.home}–${savedMatch.score.away}`
             : 'vs'}

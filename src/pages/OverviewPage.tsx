@@ -101,11 +101,11 @@ function AuthenticatedOverviewPage({ playerId }: { playerId: string }) {
 
   return (
     <>
-      <PageHeading
+      {/* <PageHeading
         description="" 
         eyebrow="COUSINS CUP / OVERVIEW"
-        title={data?.profile ? `Welcome, ${data.profile.displayName}.` : 'Your tournament hub.'}
-      />
+        title={data?.profile ? `` : 'Your tournament hub.'}
+      /> */}
 
       <AsyncState
         error={error}
