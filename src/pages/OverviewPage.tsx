@@ -376,7 +376,7 @@ function FeaturedTournament({
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#111a14] via-[#111a14]/85 to-transparent"
+            className="featured-tournament-overlay pointer-events-none absolute inset-0 z-[1]"
           />
           <span
             aria-hidden="true"

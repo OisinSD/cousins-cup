@@ -1,7 +1,8 @@
-import { LogOut, UserRound } from 'lucide-react'
+import { LogOut, Moon, Sun, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../../auth/useAuth'
+import { useTheme } from '../../theme/useTheme'
 import { getAuthErrorMessage } from '../../utils/authErrors'
 
 interface TopBarProps {
@@ -10,6 +11,7 @@ interface TopBarProps {
 
 export function TopBar({ variant = 'desktop' }: TopBarProps) {
   const { user, role, authError } = useAuth()
+  const { theme, toggleTheme } = useTheme()
   const isMobile = variant === 'mobile'
   const [logoutError, setLogoutError] = useState('')
   const [signingOut, setSigningOut] = useState(false)
@@ -29,6 +31,20 @@ export function TopBar({ variant = 'desktop' }: TopBarProps) {
 
   const controls = (
     <div className={`flex min-w-0 items-center ${isMobile ? 'gap-1' : 'gap-2 sm:gap-4'}`}>
+      <button
+        aria-label="Light mode"
+        aria-pressed={theme === 'light'}
+        className="grid size-9 shrink-0 place-items-center rounded-xl border border-line bg-panel text-muted outline-none transition hover:border-white/15 hover:text-white focus-visible:ring-2 focus-visible:ring-accent"
+        onClick={toggleTheme}
+        title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        type="button"
+      >
+        {theme === 'dark' ? (
+          <Sun aria-hidden="true" size={16} />
+        ) : (
+          <Moon aria-hidden="true" size={16} />
+        )}
+      </button>
       <Link
         aria-label="Open account settings"
         className={`flex min-w-0 items-center gap-2 rounded-xl text-muted outline-none transition hover:bg-white/[0.04] hover:text-white focus-visible:ring-2 focus-visible:ring-accent ${

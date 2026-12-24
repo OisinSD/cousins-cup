@@ -16,6 +16,7 @@ Cousins Cup is a full-stack web application for creating tournaments, managing p
 - **Player profiles** - Browse player directories, career statistics, personal tournament history, and profile details.
 - **Tournament archives** - Preserve completed seasons, winners, runners-up, participants, groups, standings, and match results.
 - **Records and leaderboards** - Rank players by titles, wins, goals, and win rate, with tournament goal charts.
+- **Colour themes** - Switch between the default dark theme and light mode; your choice is saved on this device.
 - **Responsive competition UI** - Premium midnight, emerald, gold, and live-red visual treatments designed for desktop and mobile.
 - **Firebase authentication** - Email/password accounts, protected routes, player profiles, and trusted administrator custom claims.
 

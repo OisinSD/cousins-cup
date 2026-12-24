@@ -29,6 +29,26 @@
   color: #f5f2e9;
 }
 
+[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #f7faf7;
+  --color-ink-950: #f7faf7;
+  --color-ink-900: #edf3ee;
+  --color-rail: #f0f5f1;
+  --color-panel: #ffffff;
+  --color-panel-raised: #f4f8f4;
+  --color-line: #d6e0d8;
+  --color-muted: #657369;
+  --color-white: #18251c;
+  --color-accent: #997719;
+  --color-gold: #c9a63d;
+  --color-live: #d92e3b;
+  --color-success: #27844d;
+
+  background: #f7faf7;
+  color: #18251c;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -46,6 +66,12 @@ body {
   background:
     radial-gradient(ellipse at 72% -12%, rgb(43 105 65 / 21%), transparent 42%),
     linear-gradient(180deg, #090d0b 0%, #080b09 100%);
+}
+
+[data-theme="light"] body {
+  background:
+    radial-gradient(ellipse at 72% -12%, rgb(77 147 91 / 12%), transparent 42%),
+    linear-gradient(180deg, #f7faf7 0%, #edf3ee 100%);
 }
 
 button,
@@ -70,6 +96,15 @@ a {
     linear-gradient(118deg, #1a2b20 0%, #111a14 58%, #090d0b 100%);
 }
 
+.featured-tournament-overlay {
+  background: linear-gradient(
+    90deg,
+    #111a14 0%,
+    rgb(17 26 20 / 85%) 58%,
+    transparent 100%
+  );
+}
+
 .live-card {
   background:
     radial-gradient(circle at 50% 0%, rgb(239 62 69 / 12%), transparent 36%),
@@ -84,6 +119,50 @@ a {
   background:
     radial-gradient(circle at 50% 35%, rgb(226 199 111 / 16%), transparent 38%),
     linear-gradient(135deg, #202116 0%, #121a15 72%);
+}
+
+[data-theme="light"] .hero-panel {
+  background:
+    radial-gradient(ellipse at 86% 20%, rgb(201 166 61 / 14%), transparent 32%),
+    linear-gradient(120deg, #e8f1e9 0%, #f5f8f5 58%, #edf3ee 100%);
+}
+
+[data-theme="light"] .featured-tournament {
+  background:
+    radial-gradient(circle at 82% 48%, rgb(201 166 61 / 17%), transparent 23%),
+    linear-gradient(118deg, #e9f2ea 0%, #f5f8f5 58%, #edf3ee 100%);
+}
+
+[data-theme="light"] .featured-tournament-overlay {
+  background: linear-gradient(
+    90deg,
+    #e9f2ea 0%,
+    rgb(233 242 234 / 94%) 44%,
+    rgb(233 242 234 / 56%) 73%,
+    transparent 100%
+  );
+}
+
+[data-theme="light"] .live-card {
+  background:
+    radial-gradient(circle at 50% 0%, rgb(217 46 59 / 8%), transparent 36%),
+    linear-gradient(135deg, #fff8f7 0%, #f9f5f4 70%, #f2f5f2 100%);
+}
+
+[data-theme="light"] .champion-glow {
+  background:
+    radial-gradient(circle at 50% 35%, rgb(201 166 61 / 16%), transparent 38%),
+    linear-gradient(135deg, #f2f1e7 0%, #f5f8f5 72%);
+}
+
+[data-theme="light"] .hero-orbit {
+  border-color: rgb(87 126 78 / 18%);
+  background:
+    radial-gradient(circle, rgb(87 126 78 / 9%), transparent 68%),
+    rgb(255 255 255 / 35%);
+  box-shadow:
+    0 0 0 18px rgb(87 126 78 / 4%),
+    0 0 0 38px rgb(87 126 78 / 2%);
 }
 
 @keyframes live-pulse {

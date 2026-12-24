@@ -6,7 +6,7 @@ export function AppLayout() {
   return (
     <div className="min-h-screen md:flex">
       <a
-        className="sr-only z-50 rounded-lg bg-accent px-4 py-2 font-semibold text-ink-950 focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-50 rounded-lg bg-accent px-4 py-2 font-semibold text-[#18251c] focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         href="#main-content"
       >
         Skip to content
