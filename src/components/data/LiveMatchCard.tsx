@@ -1,11 +1,16 @@
 import { Link } from 'react-router'
-import type { Match, PlayerProfile } from '../../types/domain'
+import type {
+  Match,
+  PlayerProfile,
+  TournamentParticipant,
+} from '../../types/domain'
 import { formatMatchStage } from '../../utils/competitionFormat'
 import { TeamCrest } from './TeamCrest'
 
 interface LiveMatchCardProps {
   match: Match
   playersById: ReadonlyMap<string, PlayerProfile>
+  participantsByPlayerId?: ReadonlyMap<string, TournamentParticipant>
   teamNamesById: ReadonlyMap<string, string>
   teamBadgePathsById?: ReadonlyMap<string, string>
   to: string
@@ -14,14 +19,36 @@ interface LiveMatchCardProps {
 export function LiveMatchCard({
   match,
   playersById,
+  participantsByPlayerId,
   teamNamesById,
   teamBadgePathsById,
   to,
 }: LiveMatchCardProps) {
   const homePlayer = playersById.get(match.homePlayerId)
   const awayPlayer = playersById.get(match.awayPlayerId)
-  const homeTeam = match.homeTeamId ? teamNamesById.get(match.homeTeamId) : null
-  const awayTeam = match.awayTeamId ? teamNamesById.get(match.awayTeamId) : null
+
+  const homeParticipant = participantsByPlayerId?.get(match.homePlayerId)
+  const awayParticipant = participantsByPlayerId?.get(match.awayPlayerId)
+
+  const homeTeam =
+    homeParticipant?.selectedTeamName ||
+    (match.homeTeamId ? teamNamesById.get(match.homeTeamId) : null)
+
+  const awayTeam =
+    awayParticipant?.selectedTeamName ||
+    (match.awayTeamId ? teamNamesById.get(match.awayTeamId) : null)
+
+  const homeBadgePath = homeParticipant?.selectedTeamName
+    ? undefined
+    : match.homeTeamId
+      ? teamBadgePathsById?.get(match.homeTeamId)
+      : undefined
+
+  const awayBadgePath = awayParticipant?.selectedTeamName
+    ? undefined
+    : match.awayTeamId
+      ? teamBadgePathsById?.get(match.awayTeamId)
+      : undefined
 
   return (
     <Link
@@ -41,7 +68,7 @@ export function LiveMatchCard({
 
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 sm:mt-5 sm:gap-5">
         <LivePlayer
-          badgePath={match.homeTeamId ? teamBadgePathsById?.get(match.homeTeamId) : undefined}
+          badgePath={homeBadgePath}
           name={homePlayer?.displayName ?? 'Player unavailable'}
           teamName={homeTeam ?? 'Team not recorded'}
         />
@@ -52,7 +79,7 @@ export function LiveMatchCard({
           <p className="mt-1 text-[8px] font-bold tracking-[0.12em] text-live sm:text-[9px] sm:tracking-[0.16em]">MATCH LIVE</p>
         </div>
         <LivePlayer
-          badgePath={match.awayTeamId ? teamBadgePathsById?.get(match.awayTeamId) : undefined}
+          badgePath={awayBadgePath}
           name={awayPlayer?.displayName ?? 'Player unavailable'}
           align="right"
           teamName={awayTeam ?? 'Team not recorded'}

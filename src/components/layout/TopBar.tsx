@@ -99,7 +99,7 @@ export function TopBar({ variant = 'desktop' }: TopBarProps) {
     <>
       <header className="sticky top-0 z-10 hidden min-h-[62px] items-center justify-between gap-3 border-b border-line/80 bg-ink-950/85 px-4 backdrop-blur-xl sm:px-7 lg:px-10 md:flex">
         <p className="truncate text-[11px] font-semibold tracking-[0.16em] text-muted">
-          COMPETITION WORKSPACE
+          COUSINS CUP
         </p>
         {controls}
       </header>

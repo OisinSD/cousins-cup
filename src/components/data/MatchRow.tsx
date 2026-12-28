@@ -1,6 +1,10 @@
 import { CalendarDays } from 'lucide-react'
 import { Link } from 'react-router'
-import type { Match, PlayerProfile } from '../../types/domain'
+import type {
+  Match,
+  PlayerProfile,
+  TournamentParticipant,
+} from '../../types/domain'
 import { formatMatchStage, formatMatchStatus, formatShortDateTime } from '../../utils/competitionFormat'
 import { Badge } from '../ui/Badge'
 import { SurfaceCard } from '../ui/SurfaceCard'
@@ -10,6 +14,7 @@ interface MatchRowProps {
   match: Match
   playersById: ReadonlyMap<string, PlayerProfile>
   teamNamesById: ReadonlyMap<string, string>
+  participantsByPlayerId?: ReadonlyMap<string, TournamentParticipant>
   teamBadgePathsById?: ReadonlyMap<string, string>
   highlightPlayerId?: string
   winnerPlayerId?: string | null
@@ -18,10 +23,16 @@ interface MatchRowProps {
 }
 
 function getTeamName(
+  playerId: string,
   teamId: string | null,
+  participantsByPlayerId: ReadonlyMap<string, TournamentParticipant> | undefined,
   teamNamesById: ReadonlyMap<string, string>,
 ) {
+  const selectedTeamName = participantsByPlayerId?.get(playerId)?.selectedTeamName
+
+  if (selectedTeamName) return selectedTeamName
   if (!teamId) return 'Team not recorded'
+
   return teamNamesById.get(teamId) ?? 'Team details unavailable'
 }
 
@@ -29,6 +40,7 @@ export function MatchRow({
   match,
   playersById,
   teamNamesById,
+  participantsByPlayerId,
   teamBadgePathsById,
   highlightPlayerId,
   winnerPlayerId,
@@ -37,8 +49,35 @@ export function MatchRow({
 }: MatchRowProps) {
   const homePlayer = playersById.get(match.homePlayerId)
   const awayPlayer = playersById.get(match.awayPlayerId)
-  const homeTeamName = getTeamName(match.homeTeamId, teamNamesById)
-  const awayTeamName = getTeamName(match.awayTeamId, teamNamesById)
+
+  const homeParticipant = participantsByPlayerId?.get(match.homePlayerId)
+  const awayParticipant = participantsByPlayerId?.get(match.awayPlayerId)
+
+  const homeTeamName = getTeamName(
+    match.homePlayerId,
+    match.homeTeamId,
+    participantsByPlayerId,
+    teamNamesById,
+  )
+  const awayTeamName = getTeamName(
+    match.awayPlayerId,
+    match.awayTeamId,
+    participantsByPlayerId,
+    teamNamesById,
+  )
+
+  const homeBadgePath = homeParticipant?.selectedTeamName
+    ? undefined
+    : match.homeTeamId
+      ? teamBadgePathsById?.get(match.homeTeamId)
+      : undefined
+
+  const awayBadgePath = awayParticipant?.selectedTeamName
+    ? undefined
+    : match.awayTeamId
+      ? teamBadgePathsById?.get(match.awayTeamId)
+      : undefined
+
   const statusTone =
     match.status === 'completed'
       ? 'accent'
@@ -82,9 +121,7 @@ export function MatchRow({
 
         <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 sm:gap-3">
           <ScoreboardPlayer
-            badgePath={match.homeTeamId
-              ? teamBadgePathsById?.get(match.homeTeamId)
-              : undefined}
+            badgePath={homeBadgePath}
             highlight={highlightPlayerId === match.homePlayerId}
             name={homePlayer?.displayName ?? 'Player details unavailable'}
             teamName={homeTeamName}
@@ -109,9 +146,7 @@ export function MatchRow({
           </div>
           <ScoreboardPlayer
             align="right"
-            badgePath={match.awayTeamId
-              ? teamBadgePathsById?.get(match.awayTeamId)
-              : undefined}
+            badgePath={awayBadgePath}
             highlight={highlightPlayerId === match.awayPlayerId}
             name={awayPlayer?.displayName ?? 'Player details unavailable'}
             teamName={awayTeamName}
@@ -159,7 +194,7 @@ export function MatchRow({
             )}
           </p>
           <p className="mt-0.5 truncate text-[9px] text-muted sm:mt-1 sm:text-[11px]">
-            {getTeamName(match.homeTeamId, teamNamesById)}
+            {homeTeamName}
           </p>
         </div>
         <p className="min-w-[3.25rem] whitespace-nowrap text-center text-sm font-semibold tabular-nums text-white sm:text-lg">
@@ -175,7 +210,7 @@ export function MatchRow({
             )}
           </p>
           <p className="mt-0.5 truncate text-[9px] text-muted sm:mt-1 sm:text-[11px]">
-            {getTeamName(match.awayTeamId, teamNamesById)}
+            {awayTeamName}
           </p>
         </div>
       </div>

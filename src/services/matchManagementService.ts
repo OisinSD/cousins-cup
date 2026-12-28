@@ -438,9 +438,12 @@ function getSelectedTeamSignature(
       throw new Error('A tournament participant no longer exists.')
     }
     const selectedTeamId = data.selectedTeamId
+    const selectedTeamName = data.selectedTeamName
+
     return {
       playerId: participant.id,
       teamId: typeof selectedTeamId === 'string' ? selectedTeamId : null,
+      teamName: typeof selectedTeamName === 'string' ? selectedTeamName : null,
     }
   })
   return JSON.stringify(

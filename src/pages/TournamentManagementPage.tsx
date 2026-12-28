@@ -13,13 +13,14 @@ import { TournamentGroupSetup } from '../components/tournaments/TournamentGroupS
 import { TournamentKnockoutSection } from '../components/tournaments/TournamentKnockoutSection'
 import { TournamentMatchesSection } from '../components/tournaments/TournamentMatchesSection'
 import { TournamentStandingsSection } from '../components/tournaments/TournamentStandingsSection'
-import tournamentBackdrop from '../assets/FC27.avif'
+import tournamentBackdrop from '../assets/fifaActionImage.jpeg'
 import {
   getPlayerDirectoryData,
   getTournamentArchive,
 } from '../services/competitionReadService'
 import {
   addTournamentParticipants,
+  updateTournamentParticipantTeamName,
   updateTournamentStatus,
 } from '../services/tournamentManagementService'
 import type {
@@ -160,6 +161,9 @@ function LoadedTournamentManagementPage({
     && (archive.tournament.status === 'upcoming'
       || archive.tournament.status === 'registration')
     && !rosterHasGroups
+  const currentParticipant = archive?.participants.find(
+    (participant) => participant.playerId === currentPlayerId,
+    ) ?? null
   const tabs: { id: TournamentTab; label: string }[] = archive
     ? [
         { id: 'overview', label: 'Overview' },
@@ -206,6 +210,26 @@ function LoadedTournamentManagementPage({
         ) : archive ? (
           <>
             <TournamentHeader archive={archive} />
+            {currentParticipant && (
+            <TournamentTeamEditor
+              canEdit={archive.tournament.status === 'registration'}
+              initialTeamName={currentParticipant.selectedTeamName ?? ''}
+              playerId={currentPlayerId}
+              tournamentId={tournamentId}
+              onSaved={(teamName) => {
+                setArchive((currentArchive) => currentArchive
+                  ? {
+                      ...currentArchive,
+                      participants: currentArchive.participants.map((participant) =>
+                        participant.playerId === currentPlayerId
+                          ? { ...participant, selectedTeamName: teamName }
+                          : participant,
+                      ),
+                    }
+                  : currentArchive)
+              }}
+            />
+          )}
 
             {archive.tournament.status === 'completed' && (
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-panel px-4 py-3">
@@ -470,7 +494,7 @@ function TournamentHeader({ archive }: { archive: TournamentArchive }) {
   const completedWinner = tournament.status === 'completed'
     ? archive.playersById.get(tournament.winnerId ?? '')?.displayName
     : null
-  const isInProgress = tournament.status === 'in-progress'
+  // const isInProgress = tournament.status === 'in-progress'
 
   return (
     <header className={`relative overflow-hidden border px-5 py-6 sm:px-7 sm:py-8 ${
@@ -478,17 +502,23 @@ function TournamentHeader({ archive }: { archive: TournamentArchive }) {
         ? 'champion-glow border-gold/35'
         : 'featured-tournament border-gold/20'
     }`}>
-      {isInProgress && (
         <>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-0 flex w-[42%] items-center justify-center"
+          className="pointer-events-none absolute inset-y-0 right-0 z-0 flex w-[75%] items-center justify-end"
         >
           <img
             alt=""
-            className="max-h-full max-w-full object-contain opacity-20 mix-blend-screen"
+            className="h-full w-full object-cover object-right opacity-35"
             decoding="async"
+            loading="lazy"
             src={tournamentBackdrop}
+            style={{
+              maskImage:
+                'linear-gradient(to right, transparent 0%, black 35%, black 100%)',
+              WebkitMaskImage:
+                'linear-gradient(to right, transparent 0%, black 35%, black 100%)',
+            }}
           />
         </div>
           <span
@@ -496,7 +526,6 @@ function TournamentHeader({ archive }: { archive: TournamentArchive }) {
             className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#111a14] via-[#111a14]/85 to-transparent"
           />
         </>
-      )}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-8 right-3 z-[2] text-[112px] font-black leading-none tracking-[-0.09em] text-white/[0.025] sm:text-[170px]"
@@ -853,4 +882,118 @@ function RosterEditor({
     </SurfaceCard>
   )
 }
+function TournamentTeamEditor({
+  canEdit,
+  initialTeamName,
+  playerId,
+  tournamentId,
+  onSaved,
+}: {
+  canEdit: boolean
+  initialTeamName: string
+  playerId: string
+  tournamentId: string
+  onSaved: (teamName: string) => void
+}) {
+  const [teamName, setTeamName] = useState(initialTeamName)
+  useEffect(() => {
+  setTeamName(initialTeamName)
+  }, [initialTeamName])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
 
+  if (!canEdit && !initialTeamName) return null
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const normalizedTeamName = teamName.trim()
+
+    if (!normalizedTeamName || normalizedTeamName.length > 50) {
+      setError('Enter a team name between 1 and 50 characters.')
+      return
+    }
+
+    setBusy(true)
+    setError('')
+    setSuccess('')
+
+    try {
+      await updateTournamentParticipantTeamName(
+        tournamentId,
+        playerId,
+        normalizedTeamName,
+      )
+
+      setTeamName(normalizedTeamName)
+      setSuccess('Your team has been saved.')
+      onSaved(normalizedTeamName)
+    } catch (requestError) {
+      setError(getAuthErrorMessage(requestError))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <SurfaceCard className="mt-4 p-5 sm:p-6">
+      <div>
+        <h2 className="text-sm font-semibold text-white">
+          Your team
+        </h2>
+        <p className="mt-1 text-xs leading-5 text-muted">
+          {canEdit
+            ? 'Enter the team you will represent in this tournament. You can change it while registration is open.'
+            : 'Your selected team for this tournament.'}
+        </p>
+      </div>
+
+      {canEdit ? (
+        <form
+          className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
+          onSubmit={(event) => void handleSubmit(event)}
+        >
+          <label className="block min-w-0 flex-1">
+            <span className="mb-2 block text-xs font-medium text-white">
+              Team name
+            </span>
+
+            <input
+              autoComplete="off"
+              className="auth-input min-h-11 w-full rounded-xl border border-line bg-ink-950/70 px-3.5 text-sm text-white outline-none placeholder:text-muted focus:border-accent/60 focus:ring-2 focus:ring-accent/15 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={busy}
+              maxLength={50}
+              onChange={(event) => setTeamName(event.currentTarget.value)}
+              placeholder="e.g. Brazil or Manchester United"
+              required
+              type="text"
+              value={teamName}
+            />
+          </label>
+
+          <button
+            className="min-h-11 rounded-xl bg-accent px-4 text-xs font-bold text-ink-950 outline-none transition hover:bg-[#ddff89] focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={
+              busy
+              || !teamName.trim()
+              || teamName.trim() === initialTeamName
+            }
+            type="submit"
+          >
+            {busy ? 'Saving…' : initialTeamName ? 'Update team' : 'Save team'}
+          </button>
+        </form>
+      ) : (
+        <p className="mt-3 text-sm font-medium text-white">
+          {initialTeamName}
+        </p>
+      )}
+
+      <div className="mt-3 space-y-3">
+        <FormFeedback kind="error" message={error} />
+        <FormFeedback kind="success" message={success} />
+      </div>
+    </SurfaceCard>
+  )
+}

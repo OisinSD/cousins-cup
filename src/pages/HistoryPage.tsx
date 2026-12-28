@@ -84,14 +84,20 @@ export function HistoryPage() {
       <header className="relative isolate overflow-hidden border border-gold/20 bg-panel px-5 py-7 sm:px-8 sm:py-9">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-0 flex w-[42%] items-center justify-end"
+          className="pointer-events-none absolute inset-y-0 right-0 z-0 flex w-[75%] items-center justify-end"
         >
           <img
             alt=""
-            className="max-h-full max-w-full object-contain object-right opacity-35"
+            className="h-full w-full object-cover object-right opacity-35"
             decoding="async"
             loading="lazy"
             src={winnerImage}
+            style={{
+              maskImage:
+                'linear-gradient(to right, transparent 0%, black 35%, black 100%)',
+              WebkitMaskImage:
+                'linear-gradient(to right, transparent 0%, black 35%, black 100%)',
+            }}
           />
         </div>
         <div
@@ -103,10 +109,10 @@ export function HistoryPage() {
             THE ARCHIVE
           </p>
           <h1 className="mt-3 text-3xl font-black tracking-[-0.05em] text-white sm:text-4xl">
-            Cousins Cup history
+            Cousins Cup
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-muted">
-            Every season leaves a story. Revisit the champions and matches that made them.
+            Every winner and loser will not be forgotten ha
           </p>
         </div>
       </header>

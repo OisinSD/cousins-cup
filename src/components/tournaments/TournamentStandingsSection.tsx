@@ -166,7 +166,8 @@ function GroupDetails({
                     participant,
                     archive.teamNamesById,
                   )
-                  const teamBadgePath = participant?.selectedTeamId
+                  const teamBadgePath =
+                  !participant?.selectedTeamName && participant?.selectedTeamId
                     ? archive.teamBadgePathsById.get(participant.selectedTeamId)
                     : undefined
                   const qualifies =
@@ -215,7 +216,7 @@ function GroupDetails({
                       </td>
                       <td className="hidden max-w-48 px-3 py-3 md:table-cell">
                         <span className="flex min-w-0 items-center gap-2 text-muted">
-                          {participant?.selectedTeamId && (
+                          {teamName !== 'Not selected' && (
                             <TeamCrest name={teamName} path={teamBadgePath} />
                           )}
                           <span className="truncate">{teamName}</span>
@@ -286,6 +287,7 @@ function GroupDetails({
                           <MatchRow
                             highlightPlayerId={currentPlayerId}
                             match={match}
+                            participantsByPlayerId={participantsById}
                             playersById={archive.playersById}
                             teamBadgePathsById={archive.teamBadgePathsById}
                             teamNamesById={archive.teamNamesById}
@@ -334,7 +336,10 @@ function getSelectedTeamName(
   participant: TournamentParticipant | undefined,
   teamNamesById: ReadonlyMap<string, string>,
 ): string {
-  if (!participant?.selectedTeamId) return 'Not selected'
+  if (!participant) return 'Not selected'
+  if (participant.selectedTeamName) return participant.selectedTeamName
+  if (!participant.selectedTeamId) return 'Not selected'
+
   return teamNamesById.get(participant.selectedTeamId) ?? 'Team unavailable'
 }
 

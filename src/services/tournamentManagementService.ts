@@ -135,6 +135,7 @@ export async function addTournamentParticipants(
         groupId: null,
         allocatedTeamIds: [],
         selectedTeamId: null,
+        selectedTeamName: null,
         placement: null,
       })
     }
@@ -142,6 +143,23 @@ export async function addTournamentParticipants(
       rosterRevision: getRosterRevision(tournament.rosterRevision) + 1,
     })
   })
+}
+
+export async function updateTournamentParticipantTeamName(
+  tournamentId: string,
+  playerId: string,
+  teamName: string,
+): Promise<void> {
+  const normalizedTeamName = teamName.trim()
+
+  if (!normalizedTeamName || normalizedTeamName.length > 50) {
+    throw new Error('Enter a team name between 1 and 50 characters.')
+  }
+
+  await updateDoc(
+    doc(requireFirestore(), 'tournaments', tournamentId, 'participants', playerId),
+    { selectedTeamName: normalizedTeamName },
+  )
 }
 
 export async function removeTournamentParticipant(

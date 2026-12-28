@@ -30,6 +30,7 @@ import type {
   PlayerProfile,
   TournamentArchive,
   TournamentGroup,
+  TournamentParticipant,
 } from '../../types/domain'
 import { getAuthErrorMessage } from '../../utils/authErrors'
 import {
@@ -211,6 +212,16 @@ export function TournamentMatchesSection({
 }: TournamentMatchesSectionProps) {
   const [statusFilter, setStatusFilter] = useState<'all' | MatchStatus>('all')
   const [sectionFilter, setSectionFilter] = useState('all')
+  const participantsByPlayerId = useMemo(
+  () =>
+    new Map(
+      archive.participants.map((participant) => [
+        participant.playerId,
+        participant,
+      ]),
+    ),
+  [archive.participants],
+)
   const sortedMatches = useMemo(
     () =>
       archive.matches.slice().sort((first, second) => {
@@ -359,16 +370,17 @@ export function TournamentMatchesSection({
               <div className="space-y-3">
                 {section.matches.map((match) => (
                   <FixtureCard
-                    canManage={canManageMatches}
-                    currentPlayerId={currentPlayerId}
-                    groupName={section.groupName}
-                    key={`${match.id}-${match.updatedAt?.getTime() ?? 0}`}
-                    match={match}
-                    onChanged={onRefresh}
-                    playersById={archive.playersById}
-                    teamBadgePathsById={archive.teamBadgePathsById}
-                    teamNamesById={archive.teamNamesById}
-                  />
+                  canManage={canManageMatches}
+                  currentPlayerId={currentPlayerId}
+                  groupName={section.groupName}
+                  key={`${match.id}-${match.updatedAt?.getTime() ?? 0}`}
+                  match={match}
+                  onChanged={onRefresh}
+                  participantsByPlayerId={participantsByPlayerId}
+                  playersById={archive.playersById}
+                  teamBadgePathsById={archive.teamBadgePathsById}
+                  teamNamesById={archive.teamNamesById}
+                />
                 ))}
               </div>
             </section>
@@ -970,6 +982,7 @@ function FixtureCard({
   groupName,
   match,
   onChanged,
+  participantsByPlayerId,
   playersById,
   teamBadgePathsById,
   teamNamesById,
@@ -979,6 +992,7 @@ function FixtureCard({
   groupName: string | null
   match: Match
   onChanged: () => void
+  participantsByPlayerId: ReadonlyMap<string, TournamentParticipant>
   playersById: ReadonlyMap<string, PlayerProfile>
   teamBadgePathsById: ReadonlyMap<string, string>
   teamNamesById: ReadonlyMap<string, string>
@@ -989,6 +1003,7 @@ function FixtureCard({
         <MatchRow
           highlightPlayerId={currentPlayerId}
           match={match}
+          participantsByPlayerId={participantsByPlayerId}
           playersById={playersById}
           teamBadgePathsById={teamBadgePathsById}
           teamNamesById={teamNamesById}

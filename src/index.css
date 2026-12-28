@@ -59,13 +59,14 @@ html {
   background: #090d0b;
 }
 
+/* gradient on the background */
 body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background:
+  /* background:
     radial-gradient(ellipse at 72% -12%, rgb(43 105 65 / 21%), transparent 42%),
-    linear-gradient(180deg, #090d0b 0%, #080b09 100%);
+    linear-gradient(180deg, #090d0b 0%, #080b09 100%); */
 }
 
 [data-theme="light"] body {
@@ -117,7 +118,7 @@ a {
 
 .champion-glow {
   background:
-    radial-gradient(circle at 50% 35%, rgb(226 199 111 / 16%), transparent 38%),
+    radial-gradient(circle at 50% 35%, rgba(226, 199, 111, 0.16), transparent 38%),
     linear-gradient(135deg, #202116 0%, #121a15 72%);
 }
 

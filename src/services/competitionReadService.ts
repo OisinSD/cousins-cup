@@ -334,6 +334,10 @@ function parseParticipant(
     allocatedTeamIds,
     selectedTeamId:
       typeof data.selectedTeamId === 'string' ? data.selectedTeamId : null,
+    selectedTeamName:
+      typeof data.selectedTeamName === 'string' && data.selectedTeamName.trim()
+    ? data.selectedTeamName.trim()
+    : null,
     placement,
   }
 }

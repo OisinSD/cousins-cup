@@ -931,20 +931,27 @@ function ParticipantCard({
           <p className="mb-1.5 text-[9px] font-bold tracking-[0.12em] text-muted">
             SELECTED TEAM
           </p>
-          {participant.selectedTeamId ? (
-            <TeamChip
-              assetsByPath={assetsByPath}
-              name={
-                archive.teamNamesById.get(participant.selectedTeamId)
-                ?? 'Team details unavailable'
-              }
-              path={
-                archive.teamBadgePathsById.get(participant.selectedTeamId)
-                ?? null
-              }
-              selected
-            />
-          ) : (
+          {participant.selectedTeamName ? (
+          <TeamChip
+            assetsByPath={assetsByPath}
+            name={participant.selectedTeamName}
+            path={null}
+            selected
+          />
+        ) : participant.selectedTeamId ? (
+          <TeamChip
+            assetsByPath={assetsByPath}
+            name={
+              archive.teamNamesById.get(participant.selectedTeamId)
+              ?? 'Team details unavailable'
+            }
+            path={
+              archive.teamBadgePathsById.get(participant.selectedTeamId)
+              ?? null
+            }
+            selected
+          />
+        ) : (
             <p className="text-[10px] text-muted">
               {participant.allocatedTeamIds.length > 0
                 ? 'Team selection pending'

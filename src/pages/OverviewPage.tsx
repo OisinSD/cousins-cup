@@ -1,4 +1,6 @@
-import { ArrowRight, Bell, Goal, Medal, Trophy, UsersRound } from 'lucide-react'
+import { ArrowRight,
+  // Bell,
+  Goal, Medal, Trophy, UsersRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
@@ -10,12 +12,15 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { PageHeading } from '../components/ui/PageHeading'
 import { SurfaceCard } from '../components/ui/SurfaceCard'
 import { getDashboardData, type DashboardData } from '../services/competitionReadService'
-import type { Match, MatchStage, Standing, Tournament } from '../types/domain'
+import type { Match,
+  MatchStage,
+  // Standing,
+  Tournament } from '../types/domain'
 import { calculatePlayerCareerStats } from '../utils/playerStats'
 import {
   formatMatchStage,
-  formatShortDate,
-  formatShortDateTime,
+  // formatShortDate,
+  // formatShortDateTime,
   formatTournamentFormat,
   formatTournamentStatus,
 } from '../utils/competitionFormat'
@@ -63,12 +68,20 @@ function AuthenticatedOverviewPage({ playerId }: { playerId: string }) {
   const stats = data
     ? calculatePlayerCareerStats(playerId, data.matches, data.participations)
     : null
+  const participantsByPlayerId = new Map(
+    (data?.currentParticipants ?? []).map((participant) => [
+      participant.playerId,
+      participant,
+    ]),
+  )
+
   const participantTeamIds = new Map(
     (data?.currentParticipants ?? []).map((participant) => [
       participant.playerId,
       participant.selectedTeamId,
     ]),
   )
+
   const matchWithSelectedTeams = (match: Match): Match => ({
     ...match,
     homeTeamId:
@@ -97,15 +110,15 @@ function AuthenticatedOverviewPage({ playerId }: { playerId: string }) {
           (match) => match.status === 'completed' && match.score !== null,
         ),
   ).slice(0, 4)
-  const standings = sortStandings(data?.currentStandings ?? []).slice(0, 5)
+  // const standings = sortStandings(data?.currentStandings ?? []).slice(0, 5)
 
   return (
     <>
-      {/* <PageHeading
+      <PageHeading
         description="" 
-        eyebrow="COUSINS CUP / OVERVIEW"
-        title={data?.profile ? `` : 'Your tournament hub.'}
-      /> */}
+        eyebrow="OVERVIEW PAGE"
+        title={data?.profile ? `Cousin Cup 2027` : 'Your tournament hub.'}
+      />
 
       <AsyncState
         error={error}
@@ -144,6 +157,7 @@ function AuthenticatedOverviewPage({ playerId }: { playerId: string }) {
                       <LiveMatchCard
                         key={match.id}
                         match={matchWithSelectedTeams(match)}
+                        participantsByPlayerId={participantsByPlayerId}
                         playersById={data.playersById}
                         teamNamesById={data.teamNamesById}
                         to={getMatchTournamentPath(match, data)}
@@ -182,6 +196,7 @@ function AuthenticatedOverviewPage({ playerId }: { playerId: string }) {
                       <MatchRow
                         key={match.id}
                         match={matchWithSelectedTeams(match)}
+                        participantsByPlayerId={participantsByPlayerId}
                         playersById={data.playersById}
                         teamNamesById={data.teamNamesById}
                         to={getMatchTournamentPath(match, data)}
@@ -227,6 +242,7 @@ function AuthenticatedOverviewPage({ playerId }: { playerId: string }) {
                         highlightPlayerId={playerId}
                         key={match.id}
                         match={matchWithSelectedTeams(match)}
+                        participantsByPlayerId={participantsByPlayerId}
                         playersById={data.playersById}
                         teamNamesById={data.teamNamesById}
                         to={getMatchTournamentPath(match, data)}
@@ -245,10 +261,10 @@ function AuthenticatedOverviewPage({ playerId }: { playerId: string }) {
               </div>
             </section>
 
-            <section className="grid gap-4 xl:grid-cols-2">
+            {/* <section className="grid gap-4 xl:grid-cols-2">
               <StandingsPreview data={data} standings={standings} />
               <Announcements data={data} />
-            </section>
+            </section> */}
 
             <section aria-label="Career statistics" className="space-y-4">
               <div>
@@ -543,122 +559,122 @@ function SectionHeading({
   )
 }
 
-function StandingsPreview({
-  data,
-  standings,
-}: {
-  data: DashboardData
-  standings: Standing[]
-}) {
-  const groupNames = new Map(data.currentGroups.map((group) => [group.id, group.name]))
+// function StandingsPreview({
+//   data,
+//   standings,
+// }: {
+//   data: DashboardData
+//   standings: Standing[]
+// }) {
+  // const groupNames = new Map(data.currentGroups.map((group) => [group.id, group.name]))
 
-  return (
-    <SurfaceCard className="p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[10px] font-bold tracking-[0.16em] text-muted">
-            TOURNAMENT SNAPSHOT
-          </p>
-          <h2 className="mt-1 text-base font-semibold text-white">
-            Current standings
-          </h2>
-        </div>
-        <UsersRound aria-hidden="true" className="mt-1 text-accent" size={17} />
-      </div>
+  // return (
+  //   <SurfaceCard className="p-5 sm:p-6">
+  //     <div className="flex items-start justify-between gap-3">
+  //       <div>
+  //         <p className="text-[10px] font-bold tracking-[0.16em] text-muted">
+  //           TOURNAMENT SNAPSHOT
+  //         </p>
+  //         <h2 className="mt-1 text-base font-semibold text-white">
+  //           Current standings
+  //         </h2>
+  //       </div>
+  //       <UsersRound aria-hidden="true" className="mt-1 text-accent" size={17} />
+  //     </div>
 
-      {standings.length > 0 ? (
-        <ol className="mt-4 divide-y divide-line">
-          {standings.map((standing, index) => {
-            const player = data.playersById.get(standing.playerId)
-            const groupLabel = standing.groupId
-              ? groupNames.get(standing.groupId) ?? 'Group'
-              : 'Overall'
-            return (
-              <li
-                className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
-                key={`${standing.groupId ?? 'overall'}-${standing.playerId}`}
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-white/[0.04] text-[10px] font-semibold tabular-nums text-muted">
-                    {standing.position ?? index + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-white">
-                      {player?.displayName ?? 'Player details unavailable'}
-                    </p>
-                    <p className="mt-0.5 text-[10px] text-muted">{groupLabel}</p>
-                  </div>
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="text-xs font-semibold tabular-nums text-white">
-                    {standing.points} pts
-                  </p>
-                  {standing.updatedAt && (
-                    <time
-                      className="mt-0.5 block text-[9px] text-muted"
-                      dateTime={standing.updatedAt.toISOString()}
-                    >
-                      Updated {formatShortDateTime(standing.updatedAt)}
-                    </time>
-                  )}
-                </div>
-              </li>
-            )
-          })}
-        </ol>
-      ) : (
-        <p className="mt-4 text-xs leading-5 text-muted">
-          No standings have been saved for this tournament yet.
-        </p>
-      )}
-      {!data.currentTournament && (
-        <p className="mt-4 text-[10px] leading-4 text-muted">
-          Standings will appear here when a tournament is selected.
-        </p>
-      )}
-    </SurfaceCard>
-  )
-}
+  //     {standings.length > 0 ? (
+  //       <ol className="mt-4 divide-y divide-line">
+  //         {standings.map((standing, index) => {
+  //           const player = data.playersById.get(standing.playerId)
+  //           const groupLabel = standing.groupId
+  //             ? groupNames.get(standing.groupId) ?? 'Group'
+  //             : 'Overall'
+  //           return (
+  //             <li
+  //               className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+  //               key={`${standing.groupId ?? 'overall'}-${standing.playerId}`}
+  //             >
+  //               <div className="flex min-w-0 items-center gap-3">
+  //                 <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-white/[0.04] text-[10px] font-semibold tabular-nums text-muted">
+  //                   {standing.position ?? index + 1}
+  //                 </span>
+  //                 <div className="min-w-0">
+  //                   <p className="truncate text-xs font-semibold text-white">
+  //                     {player?.displayName ?? 'Player details unavailable'}
+  //                   </p>
+  //                   <p className="mt-0.5 text-[10px] text-muted">{groupLabel}</p>
+  //                 </div>
+  //               </div>
+  //               <div className="shrink-0 text-right">
+  //                 <p className="text-xs font-semibold tabular-nums text-white">
+  //                   {standing.points} pts
+  //                 </p>
+  //                 {standing.updatedAt && (
+  //                   <time
+  //                     className="mt-0.5 block text-[9px] text-muted"
+  //                     dateTime={standing.updatedAt.toISOString()}
+  //                   >
+  //                     Updated {formatShortDateTime(standing.updatedAt)}
+  //                   </time>
+  //                 )}
+  //               </div>
+  //             </li>
+  //           )
+  //         })}
+  //       </ol>
+  //     ) : (
+  //       <p className="mt-4 text-xs leading-5 text-muted">
+  //         No standings have been saved for this tournament yet.
+  //       </p>
+  //     )}
+  //     {!data.currentTournament && (
+  //       <p className="mt-4 text-[10px] leading-4 text-muted">
+  //         Standings will appear here when a tournament is selected.
+  //       </p>
+  //     )}
+  //   </SurfaceCard>
+  // )
+// }
 
-function Announcements({ data }: { data: DashboardData }) {
-  return (
-    <SurfaceCard className="p-5 sm:p-6">
-      <div className="flex items-center gap-3">
-        <span className="grid size-9 place-items-center rounded-xl bg-accent/10 text-accent">
-          <Bell aria-hidden="true" size={17} />
-        </span>
-        <div>
-          <p className="text-[10px] font-bold tracking-[0.16em] text-muted">
-            LATEST UPDATES
-          </p>
-          <h2 className="mt-1 text-sm font-semibold text-white">Announcements</h2>
-        </div>
-      </div>
-      {data.announcements.length > 0 ? (
-        <ul className="mt-4 divide-y divide-line">
-          {data.announcements.map((announcement) => (
-            <li className="py-3 first:pt-0 last:pb-0" key={announcement.id}>
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <h3 className="text-xs font-semibold text-white">{announcement.title}</h3>
-                <time
-                  className="text-[10px] text-muted"
-                  dateTime={announcement.createdAt.toISOString()}
-                >
-                  {formatShortDate(announcement.createdAt)}
-                </time>
-              </div>
-              <p className="mt-1 text-xs leading-5 text-muted">{announcement.body}</p>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-4 text-xs leading-5 text-muted">
-          There are no announcements yet.
-        </p>
-      )}
-    </SurfaceCard>
-  )
-}
+// function Announcements({ data }: { data: DashboardData }) {
+//   return (
+//     <SurfaceCard className="p-5 sm:p-6">
+//       <div className="flex items-center gap-3">
+//         <span className="grid size-9 place-items-center rounded-xl bg-accent/10 text-accent">
+//           <Bell aria-hidden="true" size={17} />
+//         </span>
+//         <div>
+//           <p className="text-[10px] font-bold tracking-[0.16em] text-muted">
+//             LATEST UPDATES
+//           </p>
+//           <h2 className="mt-1 text-sm font-semibold text-white">Announcements</h2>
+//         </div>
+//       </div>
+//       {data.announcements.length > 0 ? (
+//         <ul className="mt-4 divide-y divide-line">
+//           {data.announcements.map((announcement) => (
+//             <li className="py-3 first:pt-0 last:pb-0" key={announcement.id}>
+//               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+//                 <h3 className="text-xs font-semibold text-white">{announcement.title}</h3>
+//                 <time
+//                   className="text-[10px] text-muted"
+//                   dateTime={announcement.createdAt.toISOString()}
+//                 >
+//                   {formatShortDate(announcement.createdAt)}
+//                 </time>
+//               </div>
+//               <p className="mt-1 text-xs leading-5 text-muted">{announcement.body}</p>
+//             </li>
+//           ))}
+//         </ul>
+//       ) : (
+//         <p className="mt-4 text-xs leading-5 text-muted">
+//           There are no announcements yet.
+//         </p>
+//       )}
+//     </SurfaceCard>
+//   )
+// }
 
 function getCurrentStage(
   tournament: Tournament,
@@ -713,22 +729,22 @@ function sortByLatest(matches: readonly Match[]): Match[] {
   )
 }
 
-function sortStandings(standings: readonly Standing[]): Standing[] {
-  return standings.slice().sort((first, second) => {
-    const firstUpdatedAt = first.updatedAt?.getTime() ?? 0
-    const secondUpdatedAt = second.updatedAt?.getTime() ?? 0
-    if (firstUpdatedAt !== secondUpdatedAt) return secondUpdatedAt - firstUpdatedAt
-    if (first.groupId !== second.groupId) {
-      return (first.groupId ?? '').localeCompare(second.groupId ?? '')
-    }
-    if (first.position !== null && second.position !== null) {
-      return first.position - second.position
-    }
-    if (first.position !== null) return -1
-    if (second.position !== null) return 1
-    return second.points - first.points || second.goalDifference - first.goalDifference
-  })
-}
+// function sortStandings(standings: readonly Standing[]): Standing[] {
+//   return standings.slice().sort((first, second) => {
+//     const firstUpdatedAt = first.updatedAt?.getTime() ?? 0
+//     const secondUpdatedAt = second.updatedAt?.getTime() ?? 0
+//     if (firstUpdatedAt !== secondUpdatedAt) return secondUpdatedAt - firstUpdatedAt
+//     if (first.groupId !== second.groupId) {
+//       return (first.groupId ?? '').localeCompare(second.groupId ?? '')
+//     }
+//     if (first.position !== null && second.position !== null) {
+//       return first.position - second.position
+//     }
+//     if (first.position !== null) return -1
+//     if (second.position !== null) return 1
+//     return second.points - first.points || second.goalDifference - first.goalDifference
+//   })
+// }
 
 const stageOrder: Record<MatchStage, number> = {
   group: 0,

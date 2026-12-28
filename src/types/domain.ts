@@ -75,6 +75,7 @@ export interface TournamentParticipant {
   groupId: string | null
   allocatedTeamIds: readonly string[]
   selectedTeamId: string | null
+  selectedTeamName: string | null
   placement: number | null
 }
 
